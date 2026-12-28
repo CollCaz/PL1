@@ -15,6 +15,7 @@ ASTNode* create_node(const char *node_type, const char *value, int num_children,
     node->node_type = strdup(node_type);
     node->value = value ? strdup(value) : NULL;
     node->num_children = num_children;
+    node->type = NULL;
     if (num_children > 0) {
         node->children = (ASTNode**) malloc(num_children * sizeof(ASTNode*));
         va_list ap;

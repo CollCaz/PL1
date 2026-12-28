@@ -6,16 +6,15 @@
 
 /* AST Node Structure */
 #include "ast.h"
-
-/* Function Prototypes */
-void free_symbol_table(void);
+#include "symbol_table.h"
+#include "semantics.h"
+#include "ir_generator.h"
 
 /* External declarations from the lexer */
 extern int yylex();
 extern int line_count;
 extern char* yytext;
 extern FILE* yyin;
-void print_symbol_table(void);
 
 void yyerror(const char *s);
 
@@ -292,32 +291,35 @@ void yyerror(const char *s) {
 }
 
 int main(int argc, char **argv) {
-    if (argc < 2) {
-        fprintf(stderr, "Usage: %s <sourcefile.pli>\n", argv[0]);
+    if (argc < 3) {
+        fprintf(stderr, "Usage: %s <sourcefile.pli> <destinationfile.3ac>\n", argv[0]);
         return 1;
     }
-
     FILE *file = fopen(argv[1], "r");
     if (!file) {
         perror("Cannot open input file");
         return 1;
     }
-
     yyin = file;
+    init_symbol_table();
     int result = yyparse();
     fclose(file);
-
     if (result == 0 && ast_root) {
         printf("\n--- Abstract Syntax Tree ---\n");
         print_ast(ast_root, 0);
         printf("----------------------------\n");
+        register_procedures(ast_root);
+        check_semantics(ast_root);
+        printf("\n--- Generating 3-Address Code ---\n");
+        Generate_IR(ast_root);
+        print_ir_to_file(argv[2]);
+        printf("--- 3-Address Code Generated to %s ---\n", argv[2]);
         free_ast(ast_root);
     } else {
         printf("Parsing failed, no AST generated.\n");
     }
     print_symbol_table();
-    free_symbol_table();
-
+    cleanup_symbol_table();
     printf("\n----------------------------------\n");
     printf("Total lines processed: %d\n", line_count);
     return result;

@@ -1,45 +1,707 @@
-Parse error on line 180 near ';': syntax error
-Parsing failed, no AST generated.
 
---- Symbol Table (Unique Identifiers) ---
-  N
-  FACTORIAL
-  RESULT
-  Y
-  X
-  ABS
-  TRIM
-  SUBSTR
-  LENGTH
-  MOD
-  MAX
-  HELPER
-  F
-  A
-  DONE
-  START_LOOP
-  A1B2C3
-  LONG_IDENTIFIER_WITH_UNDERSCORES_123
-  VALUE
-  LABEL_TXT
-  ID
-  REC
-  P
-  TABLE
-  Z
-  HEXVAL
-  BITS
-  MSG
-  NAME
-  @FLAG
-  $AMOUNT
-  TOTAL#
-  COUNTER_1
-  K
-  J
-  I
-  TESTPROG
------------------------------------------
+--- Abstract Syntax Tree ---
+Program
+  StatementList
+    LabeledStatement
+      LabelList
+        Label (TESTPROG)
+      Procedure
+        OptionList
+          Option (MAIN)
+        StatementList
+          Declaration
+            DeclaratorList
+              DeclaratorGroup
+                IdentifierList
+                  Identifier (I)
+                  Identifier (J)
+                  Identifier (K)
+                AttributeList
+                  Attribute (FIXED)
+                  Attribute (BINARY)
+                  SizeOrDimensions
+                    ExpressionList
+                      IntConstant (31)
+                  Initial
+                    ExpressionList
+                      IntConstant (0)
+          Declaration
+            DeclaratorList
+              Declarator (COUNTER_1)
+                AttributeList
+                  Attribute (FIXED)
+                  Attribute (DECIMAL)
+                  SizeOrDimensions
+                    ExpressionList
+                      IntConstant (7)
+                      IntConstant (2)
+          Declaration
+            DeclaratorList
+              Declarator (TOTAL#)
+                AttributeList
+                  Attribute (FLOAT)
+                  Attribute (DECIMAL)
+                  SizeOrDimensions
+                    ExpressionList
+                      IntConstant (15)
+          Declaration
+            DeclaratorList
+              Declarator ($AMOUNT)
+                AttributeList
+                  Attribute (FLOAT)
+                  Attribute (BINARY)
+                  SizeOrDimensions
+                    ExpressionList
+                      IntConstant (53)
+          Declaration
+            DeclaratorList
+              Declarator (@FLAG)
+                AttributeList
+                  Attribute (BIT)
+                  SizeOrDimensions
+                    ExpressionList
+                      IntConstant (1)
+                  Initial
+                    ExpressionList
+                      BitString ('1'B)
+          Declaration
+            DeclaratorList
+              Declarator (NAME)
+                AttributeList
+                  Attribute (CHARACTER)
+                  SizeOrDimensions
+                    ExpressionList
+                      IntConstant (30)
+                  Attribute (VARYING)
+          Declaration
+            DeclaratorList
+              Declarator (MSG)
+                AttributeList
+                  Attribute (CHARACTER)
+                  SizeOrDimensions
+                    ExpressionList
+                      IntConstant (80)
+          Declaration
+            DeclaratorList
+              Declarator (BITS)
+                AttributeList
+                  Attribute (BIT)
+                  SizeOrDimensions
+                    ExpressionList
+                      IntConstant (8)
+                  Initial
+                    ExpressionList
+                      BitString ('10101010'B)
+          Declaration
+            DeclaratorList
+              Declarator (HEXVAL)
+                AttributeList
+                  Attribute (CHARACTER)
+                  SizeOrDimensions
+                    ExpressionList
+                      IntConstant (4)
+                  Initial
+                    ExpressionList
+                      HexString ('DEADBEEF'X)
+          Declaration
+            DeclaratorList
+              Declarator (Z)
+                AttributeList
+                  Attribute (COMPLEX)
+                  Attribute (FLOAT)
+                  Attribute (DECIMAL)
+                  SizeOrDimensions
+                    ExpressionList
+                      IntConstant (6)
+          Declaration
+            DeclaratorList
+              Declarator (TABLE)
+                AttributeList
+                  SizeOrDimensions
+                    ExpressionList
+                      IntConstant (10)
+                      IntConstant (20)
+                  Attribute (FIXED)
+                  Attribute (BINARY)
+                  SizeOrDimensions
+                    ExpressionList
+                      IntConstant (15)
+          Declaration
+            DeclaratorList
+              Declarator (P)
+                AttributeList
+                  Attribute (POINTER)
+          Declaration
+            DeclaratorList
+              Declarator (REC)
+                Level (1)
+                AttributeList
+              Declarator (ID)
+                Level (2)
+                AttributeList
+                  Attribute (FIXED)
+                  Attribute (BINARY)
+                  SizeOrDimensions
+                    ExpressionList
+                      IntConstant (31)
+              Declarator (LABEL_TXT)
+                Level (2)
+                AttributeList
+                  Attribute (CHARACTER)
+                  SizeOrDimensions
+                    ExpressionList
+                      IntConstant (16)
+              Declarator (VALUE)
+                Level (2)
+                AttributeList
+                  Attribute (FLOAT)
+                  Attribute (DECIMAL)
+                  SizeOrDimensions
+                    ExpressionList
+                      IntConstant (9)
+          Declaration
+            DeclaratorList
+              Declarator (LONG_IDENTIFIER_WITH_UNDERSCORES_123)
+                AttributeList
+                  Attribute (FIXED)
+                  Attribute (BINARY)
+          Declaration
+            DeclaratorList
+              Declarator (A1B2C3)
+                AttributeList
+                  Attribute (FIXED)
+          Assignment (=)
+            Identifier (I)
+            IntConstant (0)
+          Assignment (=)
+            Identifier (I)
+            IntConstant (42)
+          Assignment (=)
+            Identifier (I)
+            IntConstant (007)
+          Assignment (=)
+            Identifier (COUNTER_1)
+            FloatConstant (123.45)
+          Assignment (=)
+            Identifier (COUNTER_1)
+            FloatConstant (.5)
+          Assignment (=)
+            Identifier (COUNTER_1)
+            FloatConstant (5.)
+          Assignment (=)
+            Identifier (TOTAL#)
+            FloatConstant (1.5E10)
+          Assignment (=)
+            Identifier (TOTAL#)
+            FloatConstant (2.0E-5)
+          Assignment (=)
+            Identifier (TOTAL#)
+            FloatConstant (6E+3)
+          Assignment (=)
+            Identifier (TOTAL#)
+            FloatConstant (1.E2)
+          Assignment (=)
+            Identifier ($AMOUNT)
+            FloatConstant (3.14159265358979)
+          Assignment (=)
+            Identifier (J)
+            BinaryConstant (1010B)
+          Assignment (=)
+            Identifier (K)
+            BinaryConstant (11111111B)
+          Assignment (=)
+            Identifier (Z)
+            BinaryOp (+)
+              FloatConstant (3.0)
+              ComplexConstant (4.0I)
+          Assignment (=)
+            Identifier (Z)
+            ComplexConstant (2I)
+          Assignment (=)
+            Identifier (NAME)
+            StringLiteral ('Hello, World')
+          Assignment (=)
+            Identifier (NAME)
+            StringLiteral ('')
+          Assignment (=)
+            Identifier (NAME)
+            StringLiteral ('It''s a quoted apostrophe')
+          Assignment (=)
+            Identifier (NAME)
+            StringLiteral ('A string with /* a fake comment */ inside')
+          Assignment (=)
+            Identifier (MSG)
+            StringLiteral ('Multiple   spaces   preserved')
+          Assignment (=)
+            Identifier (MSG)
+            StringLiteral ('Tab and symbols: ; , . : ( ) = + - * / < > & | ^')
+          Assignment (=)
+            Identifier (BITS)
+            BitString ('1111'B)
+          Assignment (=)
+            Identifier (BITS)
+            BitString ('0'B)
+          Assignment (=)
+            Identifier (HEXVAL)
+            HexString ('CAFE'X)
+          Assignment (=)
+            Identifier (HEXVAL)
+            HexString ('00FF'X)
+          Assignment (=)
+            Identifier (I)
+            BinaryOp (+)
+              Identifier (J)
+              Identifier (K)
+          Assignment (=)
+            Identifier (I)
+            BinaryOp (-)
+              Identifier (J)
+              Identifier (K)
+          Assignment (=)
+            Identifier (I)
+            BinaryOp (*)
+              Identifier (J)
+              Identifier (K)
+          Assignment (=)
+            Identifier (I)
+            BinaryOp (/)
+              Identifier (J)
+              Identifier (K)
+          Assignment (=)
+            Identifier (I)
+            BinaryOp (**)
+              Identifier (J)
+              IntConstant (2)
+          Assignment (=)
+            Identifier (NAME)
+            BinaryOp (||)
+              Identifier (NAME)
+              StringLiteral (' suffix')
+          Assignment (=)
+            Identifier (NAME)
+            BinaryOp (||)
+              BinaryOp (||)
+                StringLiteral ('pre')
+                Identifier (NAME)
+              StringLiteral ('post')
+          IfStatement
+            BinaryOp (=)
+              Identifier (I)
+              Identifier (J)
+            Assignment (=)
+              Identifier (I)
+              IntConstant (1)
+          IfStatement
+            BinaryOp (NE)
+              Identifier (I)
+              Identifier (J)
+            Assignment (=)
+              Identifier (I)
+              IntConstant (3)
+          IfStatement
+            BinaryOp (<)
+              Identifier (I)
+              Identifier (J)
+            Assignment (=)
+              Identifier (I)
+              IntConstant (4)
+          IfStatement
+            BinaryOp (>)
+              Identifier (I)
+              Identifier (J)
+            Assignment (=)
+              Identifier (I)
+              IntConstant (5)
+          IfStatement
+            BinaryOp (<=)
+              Identifier (I)
+              Identifier (J)
+            Assignment (=)
+              Identifier (I)
+              IntConstant (6)
+          IfStatement
+            BinaryOp (>=)
+              Identifier (I)
+              Identifier (J)
+            Assignment (=)
+              Identifier (I)
+              IntConstant (7)
+          IfStatement
+            BinaryOp (NLT)
+              Identifier (I)
+              Identifier (J)
+            Assignment (=)
+              Identifier (I)
+              IntConstant (3)
+          IfStatement
+            BinaryOp (NGT)
+              Identifier (I)
+              Identifier (J)
+            Assignment (=)
+              Identifier (I)
+              IntConstant (3)
+          IfStatement
+            BinaryOp (&)
+              BinaryOp (=)
+                Identifier (I)
+                IntConstant (1)
+              BinaryOp (=)
+                Identifier (J)
+                IntConstant (2)
+            Assignment (=)
+              Identifier (K)
+              IntConstant (1)
+          IfStatement
+            BinaryOp (|)
+              BinaryOp (=)
+                Identifier (I)
+                IntConstant (1)
+              BinaryOp (=)
+                Identifier (J)
+                IntConstant (2)
+            Assignment (=)
+              Identifier (K)
+              IntConstant (2)
+          IfStatement
+            UnaryOp (NOT)
+              BinaryOp (=)
+                Identifier (I)
+                IntConstant (1)
+            Assignment (=)
+              Identifier (K)
+              IntConstant (4)
+          Assignment (=)
+            PointerAccess
+              Identifier (P)
+              Identifier (ID)
+            IntConstant (5)
+          Assignment (=)
+            MemberAccess
+              PointerAccess
+                Identifier (P)
+                Identifier (REC)
+              Identifier (VALUE)
+            FloatConstant (1.0)
+          Assignment (=)
+            MemberAccess
+              Identifier (REC)
+              Identifier (ID)
+            IntConstant (10)
+          LabeledStatement
+            LabelList
+              Label (START_LOOP)
+            DoToStatement
+              Identifier (I)
+              IntConstant (1)
+              IntConstant (10)
+              ByClause
+                IntConstant (2)
+              StatementList
+                IfElseStatement
+                  BinaryOp (>)
+                    Identifier (I)
+                    IntConstant (5)
+                  LeaveStatement
+                  IterateStatement
+          DoWhileStatement
+            BinaryOp (<)
+              Identifier (J)
+              IntConstant (100)
+            StatementList
+              Assignment (=)
+                Identifier (J)
+                BinaryOp (+)
+                  Identifier (J)
+                  IntConstant (1)
+          DoUntilStatement
+            BinaryOp (>)
+              Identifier (K)
+              IntConstant (50)
+            StatementList
+              Assignment (=)
+                Identifier (K)
+                BinaryOp (+)
+                  Identifier (K)
+                  IntConstant (5)
+          DoToStatement
+            Identifier (I)
+            IntConstant (1)
+            IntConstant (10)
+            StatementList
+              DoToStatement
+                Identifier (J)
+                IntConstant (1)
+                IntConstant (20)
+                StatementList
+                  Assignment (=)
+                    CallOrSubscript (TABLE)
+                      ExpressionList
+                        Identifier (I)
+                        Identifier (J)
+                    BinaryOp (*)
+                      Identifier (I)
+                      Identifier (J)
+          SelectStatement
+            Identifier (I)
+            WhenList
+              WhenClause
+                ExpressionList
+                  IntConstant (1)
+                PutStatement
+                  IoOptionList
+                    Skip
+                    List
+                      ExpressionList
+                        StringLiteral ('One')
+              WhenClause
+                ExpressionList
+                  IntConstant (2)
+                  IntConstant (3)
+                PutStatement
+                  IoOptionList
+                    Skip
+                    List
+                      ExpressionList
+                        StringLiteral ('Two or three')
+            OtherwiseClause
+              PutStatement
+                IoOptionList
+                  Skip
+                  List
+                    ExpressionList
+                      StringLiteral ('Other')
+          IfElseStatement
+            BinaryOp (=)
+              Identifier (I)
+              IntConstant (0)
+            GotoStatement (DONE)
+            GotoStatement (START_LOOP)
+          PutStatement
+            IoOptionList
+              Skip
+              List
+                ExpressionList
+                  StringLiteral ('Value is:')
+                  Identifier (I)
+          PutStatement
+            IoOptionList
+              Edit
+                ExpressionList
+                  StringLiteral ('Total = ')
+                  Identifier (TOTAL#)
+                ExpressionList
+                  Identifier (A)
+                  CallOrSubscript (F)
+                    ExpressionList
+                      IntConstant (10)
+                      IntConstant (2)
+          GetStatement
+            IoOptionList
+              List
+                ExpressionList
+                  Identifier (I)
+                  Identifier (J)
+                  Identifier (K)
+          GetStatement
+            IoOptionList
+              Edit
+                ExpressionList
+                  Identifier (NAME)
+                ExpressionList
+                  CallOrSubscript (A)
+                    ExpressionList
+                      IntConstant (30)
+          CallStatement
+            CallOrSubscript (HELPER)
+              ExpressionList
+                Identifier (I)
+                Identifier (J)
+          Assignment (=)
+            Identifier (K)
+            CallOrSubscript (MAX)
+              ExpressionList
+                Identifier (I)
+                Identifier (J)
+          Assignment (=)
+            Identifier (K)
+            CallOrSubscript (MOD)
+              ExpressionList
+                Identifier (I)
+                IntConstant (7)
+          Assignment (=)
+            Identifier (K)
+            CallOrSubscript (LENGTH)
+              ExpressionList
+                Identifier (NAME)
+          Assignment (=)
+            Identifier (NAME)
+            CallOrSubscript (SUBSTR)
+              ExpressionList
+                Identifier (NAME)
+                IntConstant (1)
+                IntConstant (5)
+          Assignment (=)
+            Identifier (NAME)
+            CallOrSubscript (TRIM)
+              ExpressionList
+                Identifier (NAME)
+          Assignment (=)
+            Identifier (I)
+            CallOrSubscript (ABS)
+              ExpressionList
+                UnaryOp (-)
+                  IntConstant (5)
+          Assignment (=)
+            Identifier (I)
+            IntConstant (1)
+          Assignment (=)
+            Identifier (J)
+            IntConstant (2)
+          Assignment (=)
+            Identifier (K)
+            IntConstant (3)
+          Assignment (=)
+            Identifier (I)
+            BinaryOp (+)
+              Identifier (J)
+              Identifier (K)
+          IfElseStatement
+            BinaryOp (=)
+              Identifier (I)
+              Identifier (J)
+            Assignment (=)
+              Identifier (K)
+              Identifier (I)
+            Assignment (=)
+              Identifier (K)
+              Identifier (J)
+          Assignment (=)
+            Identifier (NAME)
+            BinaryOp (||)
+              BinaryOp (||)
+                StringLiteral ('x')
+                StringLiteral ('y')
+              StringLiteral ('z')
+          Assignment (=)
+            Identifier (I)
+            IntConstant (99)
+          Assignment (=)
+            Identifier (I)
+            IntConstant (100)
+          LabeledStatement
+            LabelList
+              Label (DONE)
+            PutStatement
+              IoOptionList
+                Skip
+                List
+                  ExpressionList
+                    StringLiteral ('Finished')
+        Identifier (TESTPROG)
+    LabeledStatement
+      LabelList
+        Label (HELPER)
+      Procedure
+        ParameterList
+          IdentifierList
+            Identifier (X)
+            Identifier (Y)
+        OptionList
+          ReturnsClause
+            AttributeList
+              Attribute (FIXED)
+              Attribute (BINARY)
+              SizeOrDimensions
+                ExpressionList
+                  IntConstant (31)
+        StatementList
+          Declaration
+            DeclaratorList
+              DeclaratorGroup
+                IdentifierList
+                  Identifier (X)
+                  Identifier (Y)
+                AttributeList
+                  Attribute (FIXED)
+                  Attribute (BINARY)
+                  SizeOrDimensions
+                    ExpressionList
+                      IntConstant (31)
+          Declaration
+            DeclaratorList
+              Declarator (RESULT)
+                AttributeList
+                  Attribute (FIXED)
+                  Attribute (BINARY)
+                  SizeOrDimensions
+                    ExpressionList
+                      IntConstant (31)
+          Assignment (=)
+            Identifier (RESULT)
+            BinaryOp (+)
+              Identifier (X)
+              Identifier (Y)
+          Return
+            Identifier (RESULT)
+        Identifier (HELPER)
+    LabeledStatement
+      LabelList
+        Label (FACTORIAL)
+      Procedure
+        ParameterList
+          IdentifierList
+            Identifier (N)
+        OptionList
+          Option (RECURSIVE)
+          ReturnsClause
+            AttributeList
+              Attribute (FIXED)
+              Attribute (BINARY)
+              SizeOrDimensions
+                ExpressionList
+                  IntConstant (31)
+        StatementList
+          Declaration
+            DeclaratorList
+              Declarator (N)
+                AttributeList
+                  Attribute (FIXED)
+                  Attribute (BINARY)
+                  SizeOrDimensions
+                    ExpressionList
+                      IntConstant (31)
+          IfElseStatement
+            BinaryOp (<=)
+              Identifier (N)
+              IntConstant (1)
+            Return
+              IntConstant (1)
+            Return
+              BinaryOp (*)
+                Identifier (N)
+                CallOrSubscript (FACTORIAL)
+        Semantic Error: Identifier 'A' is not declared.
+Semantic Error: Identifier 'F' is not declared.
+Semantic Error: Identifier 'A' is not declared.
+Semantic Error: Identifier 'MAX' is not declared.
+Semantic Error: Identifier 'MOD' is not declared.
+Semantic Error: Identifier 'LENGTH' is not declared.
+Semantic Error: Identifier 'SUBSTR' is not declared.
+Semantic Error: Identifier 'TRIM' is not declared.
+Semantic Error: Identifier 'ABS' is not declared.
+          ExpressionList
+                    BinaryOp (-)
+                      Identifier (N)
+                      IntConstant (1)
+        Identifier (FACTORIAL)
+----------------------------
+
+--- Symbol Table Contents ---
+--- Scope Level 0 ---
+  Name: FACTORIAL      , Kind: FUNCTION, Type: function(FIXED BINARY(31) N) returning FIXED BINARY(31)
+  Name: HELPER         , Kind: FUNCTION, Type: function(FIXED BINARY(31) X, FIXED BINARY(31) Y) returning FIXED BINARY(31)
+  Name: TESTPROG       , Kind: FUNCTION, Type: function(void) returning void
+-----------------------------
 
 ----------------------------------
-Total lines processed: 180
+Total lines processed: 179

@@ -15,17 +15,6 @@ int comment_start_line = 0;
 char string_buffer[4096];
 char *string_buffer_ptr;
 
-typedef struct Symbol {
-    char *name;
-    struct Symbol *next;
-} Symbol;
-
-Symbol *symbol_table_head = NULL;
-
-void add_to_symbol_table(const char *name);
-void print_symbol_table(void);
-void free_symbol_table(void);
-
 void print_token(int line, const char *token_type, const char *text) {
     printf("L%-4d %-25s : %s\n", line, token_type, text);
 }
@@ -179,67 +168,12 @@ CHAR_CONST      '\'([^\'\\]|\\.)\''
 "list"                      { return KEYWORD_LIST; }
 "edit"                      { return KEYWORD_EDIT; }
 
-{ID}                 { 
-                        add_to_symbol_table(yytext); 
-                        yylval.str = strdup(yytext); return IDENTIFIER; 
-                     }
+{ID}                 { yylval.str = strdup(yytext); return IDENTIFIER; }
 
 
 
 .                    { yyerror("Unknown character"); }
 %%
-
-void add_to_symbol_table(const char *name) {
-    
-    char *upper = strdup(name);
-    if (!upper) {
-        perror("Failed to allocate memory for symbol");
-        exit(1);
-    }
-    for (char *p = upper; *p; p++)
-        *p = toupper((unsigned char)*p);
-
-    
-    Symbol *current = symbol_table_head;
-    while (current != NULL) {
-        if (strcmp(current->name, upper) == 0) {
-            free(upper);
-            return; 
-        }
-        current = current->next;
-    }
-
-    
-    Symbol *new_symbol = (Symbol *)malloc(sizeof(Symbol));
-    if (!new_symbol) {
-        perror("Failed to allocate memory for symbol");
-        exit(1);
-    }
-    new_symbol->name = upper;
-    new_symbol->next = symbol_table_head;
-    symbol_table_head = new_symbol;
-}
-
-void free_symbol_table(void) {
-    Symbol *current = symbol_table_head;
-    while (current) {
-        Symbol *next = current->next;
-        free(current->name);
-        free(current);
-        current = next;
-    }
-    symbol_table_head = NULL;
-}
-
-void print_symbol_table(void) {
-    printf("\n--- Symbol Table (Unique Identifiers) ---\n");
-    Symbol *current = symbol_table_head;
-    while (current != NULL) {
-        printf("  %s\n", current->name);
-        current = current->next;
-    }
-    printf("-----------------------------------------\n");
-}
 
 int yywrap(void) {
     return 1; // Signal that there are no more files to process

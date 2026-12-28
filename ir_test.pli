@@ -1,0 +1,229 @@
+TESTPROG: PROCEDURE OPTIONS(MAIN);
+
+    DECLARE (A, B, C, I, J) FIXED BINARY(31);
+    DECLARE TABLE(5) FIXED BINARY(31);
+    DECLARE TEXT CHARACTER(30);
+
+    DECLARE 1 REC,
+        2 ID FIXED BINARY(31),
+        2 VALUE FIXED BINARY(31),
+        2 NAME CHARACTER(20);
+
+    PUT SKIP LIST('--- Arithmetic ---');
+
+    A = 20;
+    B = 5;
+
+    PUT SKIP LIST(A + B);
+    PUT SKIP LIST(A - B);
+    PUT SKIP LIST(A * B);
+    PUT SKIP LIST(A / B);
+    PUT SKIP LIST(-B);
+
+    PUT SKIP LIST('--- Logical expressions ---');
+
+    PUT SKIP LIST(A > B);
+    PUT SKIP LIST(A = B);
+    PUT SKIP LIST(A < B);
+    PUT SKIP LIST((A > B) & (B > 0));
+    PUT SKIP LIST((A < B) | (B > 0));
+
+    PUT SKIP LIST('--- Conditional statements ---');
+
+    IF A > B THEN
+        PUT SKIP LIST(1);
+
+    IF A = B THEN
+        PUT SKIP LIST(2);
+    ELSE
+        PUT SKIP LIST(3);
+
+    IF A > B THEN DO;
+        IF B > 0 THEN
+            PUT SKIP LIST(4);
+    END;
+
+    PUT SKIP LIST('--- DO WHILE ---');
+
+    I = 1;
+    DO WHILE(I <= 3);
+        PUT SKIP LIST(I);
+        I = I + 1;
+    END;
+
+    PUT SKIP LIST('--- DO UNTIL ---');
+
+    I = 1;
+    DO UNTIL(I > 3);
+        PUT SKIP LIST(I);
+        I = I + 1;
+    END;
+
+    PUT SKIP LIST('--- DO TO ---');
+
+    DO I = 1 TO 3;
+        PUT SKIP LIST(I);
+    END;
+
+    PUT SKIP LIST('--- DO TO BY ---');
+
+    DO I = 1 TO 5 BY 2;
+        PUT SKIP LIST(I);
+    END;
+
+    PUT SKIP LIST('--- Descending loop ---');
+
+    DO I = 5 TO 1 BY -2;
+        PUT SKIP LIST(I);
+    END;
+
+    PUT SKIP LIST('--- LEAVE ---');
+
+    DO I = 1 TO 5;
+        IF I = 3 THEN LEAVE;
+        PUT SKIP LIST(I);
+    END;
+
+    PUT SKIP LIST('--- ITERATE ---');
+
+    DO I = 1 TO 5;
+        IF I = 3 THEN ITERATE;
+        PUT SKIP LIST(I);
+    END;
+
+    PUT SKIP LIST('--- Nested loops ---');
+
+    DO I = 1 TO 3;
+        DO J = 1 TO 3;
+            IF J = 2 THEN LEAVE;
+            PUT SKIP LIST(I * 10 + J);
+        END;
+    END;
+
+    PUT SKIP LIST('--- Arrays ---');
+
+    DO I = 1 TO 5;
+        TABLE(I) = I * 10;
+    END;
+
+    DO I = 1 TO 5;
+        PUT SKIP LIST(TABLE(I));
+    END;
+
+    C = TABLE(2) + TABLE(4);
+    PUT SKIP LIST(C);
+
+    PUT SKIP LIST('--- Structures ---');
+
+    REC.ID = 10;
+    REC.VALUE = 20;
+    REC.NAME = 'Test';
+
+    PUT SKIP LIST(REC.ID);
+    PUT SKIP LIST(REC.VALUE);
+    PUT SKIP LIST(REC.NAME);
+
+    C = REC.ID + REC.VALUE;
+    PUT SKIP LIST(C);
+
+    REC.ID = 50;
+
+    PUT SKIP LIST(REC.ID);
+    PUT SKIP LIST(REC.VALUE);
+    PUT SKIP LIST(REC.NAME);
+
+    PUT SKIP LIST('--- SELECT ---');
+
+    A = 2;
+
+    SELECT(A);
+        WHEN(1) PUT SKIP LIST(10);
+        WHEN(2) PUT SKIP LIST(20);
+        WHEN(3) PUT SKIP LIST(30);
+        OTHERWISE PUT SKIP LIST(0);
+    END;
+
+    A = 5;
+
+    SELECT(A);
+        WHEN(1) PUT SKIP LIST(10);
+        WHEN(2) PUT SKIP LIST(20);
+        OTHERWISE PUT SKIP LIST(0);
+    END;
+
+    PUT SKIP LIST('--- GOTO ---');
+
+    GOTO TARGET;
+    PUT SKIP LIST(999);
+
+    TARGET: PUT SKIP LIST(100);
+
+    PUT SKIP LIST('--- Strings ---');
+
+    TEXT = 'Hello' || ' World';
+    PUT SKIP LIST(TEXT);
+
+    PUT SKIP LIST('--- Function calls ---');
+
+    C = ADD(10, 20);
+    PUT SKIP LIST(C);
+
+    C = MULTIPLY(4, 5);
+    PUT SKIP LIST(C);
+
+    C = ADD(10, MULTIPLY(2, 3));
+    PUT SKIP LIST(C);
+
+    PUT SKIP LIST('--- Procedure calls ---');
+
+    CALL DISPLAY(42);
+
+    PUT SKIP LIST('--- Recursive calls ---');
+
+    C = FACTORIAL(5);
+    PUT SKIP LIST(C);
+
+    PUT SKIP LIST('--- Test complete ---');
+
+END TESTPROG;
+
+
+ADD: PROCEDURE(X, Y) RETURNS(FIXED BINARY(31));
+
+    DECLARE (X, Y) FIXED BINARY(31);
+
+    RETURN(X + Y);
+
+END ADD;
+
+
+MULTIPLY: PROCEDURE(X, Y) RETURNS(FIXED BINARY(31));
+
+    DECLARE (X, Y) FIXED BINARY(31);
+
+    RETURN(X * Y);
+
+END MULTIPLY;
+
+
+DISPLAY: PROCEDURE(X);
+
+    DECLARE X FIXED BINARY(31);
+
+    PUT SKIP LIST(X);
+
+    RETURN;
+
+END DISPLAY;
+
+
+FACTORIAL: PROCEDURE(N) RECURSIVE RETURNS(FIXED BINARY(31));
+
+    DECLARE N FIXED BINARY(31);
+
+    IF N <= 1 THEN
+        RETURN(1);
+
+    RETURN(N * FACTORIAL(N - 1));
+
+END FACTORIAL;

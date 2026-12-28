@@ -1,0 +1,30 @@
+TESTPROG: PROCEDURE OPTIONS(MAIN);
+
+    DECLARE (A, B, C) FIXED BINARY(31);
+    DECLARE TABLE(10) FIXED BINARY(31);
+
+    DECLARE 1 REC,
+        2 ID FIXED BINARY(31),
+        2 NAME CHARACTER(20);
+
+    A = 10;
+    B = 20;
+    C = A + B;
+
+    TABLE(1) = C;
+    TABLE(10) = A;
+
+    REC.ID = C;
+    REC.NAME = 'Test';
+
+    C = ADD(A, B);
+
+END TESTPROG;
+
+ADD: PROCEDURE(X, Y) RETURNS(FIXED BINARY(31));
+
+    DECLARE (X, Y) FIXED BINARY(31);
+
+    RETURN(X + Y);
+
+END ADD;

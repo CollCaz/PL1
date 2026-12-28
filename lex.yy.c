@@ -31,8 +31,8 @@
 
 #define FLEX_SCANNER
 #define YY_FLEX_MAJOR_VERSION 2
-#define YY_FLEX_MINOR_VERSION 6
-#define YY_FLEX_SUBMINOR_VERSION 10
+#define YY_FLEX_MINOR_VERSION 7
+#define YY_FLEX_SUBMINOR_VERSION 15
 #if YY_FLEX_SUBMINOR_VERSION > 0
 #define FLEX_BETA
 #endif
@@ -41,28 +41,15 @@
 
 /* begin standard C headers. */
 
-/* Feature test macros. Flex uses functions that require a minimum set of
- * macros defined. As defining some macros may hide function declarations that
- * user code might use, be conservative and respect user's definitions as much
- * as possible. In glibc, feature test macros may not be all set up until one
- * of the libc header (that includes <features.h>) is included. This creates
- * a circular dependency when we check the macros. <assert.h> is the safest
- * header we can include and does not declare too many functions we don't need.
+/* The scanner calls fileno(), which a strict ISO C mode does not declare.
+ * Declare it here, and leave the feature test macros alone: defining them
+ * before the program's own includes would hide declarations the program
+ * uses, such as those in the system's networking headers.
  */
-#if !defined(__GNU_LIBRARY__) && defined(__STDC__)
-#include <assert.h>
-#endif
-#if !(defined(_POSIX_C_SOURCE) || defined(_XOPEN_SOURCE) || \
-    defined(_POSIX_SOURCE))
-# define _POSIX_C_SOURCE 1 /* Required for fileno() */
-# define _POSIX_SOURCE 1
-# if defined(__STRICT_ANSI__)
-/* In a strict ISO C mode the headers have already been set up without
- * POSIX, so the definitions above come too late to make <stdio.h>
- * declare fileno().  Declare it here instead of changing what the user's
- * code can see.
- */
-#  include <stdio.h>
+#if defined(__STRICT_ANSI__) && !(defined(_POSIX_C_SOURCE) || \
+    defined(_XOPEN_SOURCE) || defined(_POSIX_SOURCE))
+# include <stdio.h>
+# ifndef fileno
 extern int fileno(FILE *);
 # endif
 #endif
@@ -162,15 +149,11 @@ typedef unsigned long int flex_uint32_t;
  * but we do it the disgusting crufty way forced on us by the ()-less
  * definition of BEGIN.
  */
-#define yybegin(s) (yy_start) = 1 + 2 * (s)
-/* Legacy interface */
 #define BEGIN (yy_start) = 1 + 2 *
 /* Translate the current start state into a value that can be later handed
  * to BEGIN to return to the state.  The YYSTATE alias is for lex
  * compatibility.
  */
-#define yystart() (((yy_start) - 1) / 2)
-/* Legacy interfaces */
 #define YY_START (((yy_start) - 1) / 2)
 #define YYSTATE YY_START
 /* Action number for EOF rule of a given start state. */
@@ -185,9 +168,24 @@ typedef unsigned long int flex_uint32_t;
 #define YY_STATE_BUF_EXTRA_SPACE 3
 #define YY_STATE_BUF_SIZE   (YY_BUF_SIZE + YY_STATE_BUF_EXTRA_SPACE)
 
+/* The struct tag of a C scanner's buffer. It is yy_buffer_state, as in
+ * every earlier release, because programs declare that struct
+ * themselves and, when the scanner is compiled as C++, the tag is part
+ * of the mangled names of the buffer functions. A C scanner compiled as
+ * C++ and a scanner generated with %option c++ in one program would
+ * each define that struct, so a program that links both defines
+ * YY_C_BUFFER_STATE_TAG to another tag, such as yy_c_buffer_state,
+ * everywhere it includes the C scanner's header.
+ */
+#ifndef YY_C_BUFFER_STATE_TAG
+#define YY_C_BUFFER_STATE_TAG yy_buffer_state
+#endif
+
 #ifndef YY_TYPEDEF_YYBUFFER
 #define YY_TYPEDEF_YYBUFFER
-typedef struct yy_buffer_state *yybuffer;
+
+typedef struct YY_C_BUFFER_STATE_TAG *yybuffer;
+
 #endif
 
 /* Legacy interface. A program that declares YY_BUFFER_STATE itself
@@ -196,7 +194,9 @@ typedef struct yy_buffer_state *yybuffer;
  */
 #ifndef YY_TYPEDEF_YY_BUFFER_STATE
 #define YY_TYPEDEF_YY_BUFFER_STATE
-typedef struct yy_buffer_state *YY_BUFFER_STATE;
+
+typedef struct YY_C_BUFFER_STATE_TAG *YY_BUFFER_STATE;
+
 #endif
 
 #ifndef YY_TYPEDEF_YY_SIZE_T
@@ -222,19 +222,24 @@ extern FILE *yyin, *yyout;
 		/* Undo effects of setting up yytext. */ \
         int yyless_macro_arg = (n); \
         YY_LESS_LINENO(yyless_macro_arg);\
-		*yy_cp = (yy_hold_char); \
+		*(yy_hold_ptr) = (yy_hold_char); \
 		YY_RESTORE_YY_MORE_OFFSET \
+		/* input() can move or reallocate the buffer, so yy_bp may be stale. */ \
+		yy_bp = (yytext_ptr) + YY_MORE_ADJ; \
 		(yy_c_buf_p) = yy_cp = yy_bp + yyless_macro_arg - YY_MORE_ADJ; \
 		YY_DO_BEFORE_ACTION; /* set up yytext again */ \
+		YY_CURRENT_BUFFER_LVALUE->yy_at_bol = ( yyleng > 0 ) ? \
+			(yytext[yyleng - 1] == '\n') : \
+			YY_CURRENT_BUFFER_LVALUE->yy_at_bol_before_match; \
 		} \
 	while ( 0 )
-#define yyunput(c) yyunput_r( c, (yytext_ptr)  )
-/* Legacy interface */
-#define unput(c) yyunput_r( c, (yytext_ptr)  )
+/* Push a character back onto the input. In an action, flex also reads yyunput(c) as this. */
+#define unput(c) yyunput( c, (yytext_ptr)  )
 
-#ifndef YY_STRUCT_YY_BUFFER_STATE
-#define YY_STRUCT_YY_BUFFER_STATE
-struct yy_buffer_state
+#ifndef YY_STRUCT_YY_C_BUFFER_STATE
+#define YY_STRUCT_YY_C_BUFFER_STATE
+struct YY_C_BUFFER_STATE_TAG
+
 	{
 
 	FILE *yy_input_file;
@@ -270,6 +275,11 @@ struct yy_buffer_state
 	 * not.
 	 */
 	int yy_at_bol;
+
+	/* The value of yy_at_bol when the current match began, so that
+	 * yyless(0) can give the text back and restore it.
+	 */
+	int yy_at_bol_before_match;
 
 	int yy_bs_lineno; /**< The line count. */
 	int yy_bs_column; /**< The column count. */
@@ -319,8 +329,11 @@ static yybuffer * yy_buffer_stack = NULL; /**< Stack as an array. */
  */
 #define YY_CURRENT_BUFFER_LVALUE (yy_buffer_stack)[(yy_buffer_stack_top)]
 
-/* yy_hold_char holds the character lost when yytext is formed. */
+/* yy_hold_char holds the character lost when yytext is formed, and
+ * yy_hold_ptr is where it was lost: the end of the token. yy_c_buf_p is
+ * where scanning continues, which is later when yyinput() has read ahead. */
 static char yy_hold_char;
+static char *yy_hold_ptr;
 static int yy_n_chars;		/* number of characters read into yy_ch_buf */
 int yyleng;
 
@@ -365,17 +378,6 @@ void yyfree ( void *  );
 	} \
 	YY_CURRENT_BUFFER_LVALUE->yy_is_interactive = is_interactive; \
 }
-#define yysetbol(at_bol) \
-	{ \
-	if ( yy_current_buffer() == NULL ) { \
-		yyensure_buffer_stack ();	\
-		YY_CURRENT_BUFFER_LVALUE =    \
-            yy_create_buffer( yyin, YY_BUF_SIZE ); \
-	} \
-	YY_CURRENT_BUFFER_LVALUE->yy_at_bol = at_bol; \
-}
-#define yyatbol() (YY_CURRENT_BUFFER_LVALUE->yy_at_bol)
-/* Legacy interface */
 #define YY_AT_BOL() (YY_CURRENT_BUFFER_LVALUE->yy_at_bol)
 #define yy_set_bol(at_bol) \
 	{ \
@@ -409,6 +411,32 @@ extern char *yytext;
 #endif
 #define yytext_ptr yytext
 
+/* These come before the user's first section, as in flex 2.6.4, so that a
+ * program can use them there. */
+/*
+ * Amount of stuff to slurp up with each read.
+ * We assume the stdio library has already
+ * chosen a fit size foe whatever platform
+ * we're running on.  Some freestanding environments
+ * have no BUFSIZ, and some libraries define a small one (1024 in musl
+ * and the BSDs), so use at least 8192, as flex 2.6.4 did.
+ */
+#ifndef YY_READ_BUF_SIZE
+#if defined(BUFSIZ) && BUFSIZ >= 8192
+#define YY_READ_BUF_SIZE BUFSIZ
+#else
+#define YY_READ_BUF_SIZE 8192
+#endif
+#endif
+
+/* Size of default input buffer. We want to be able to fit two
+ * OS-level reads, but efficiency gains as the buffer size
+ * increases fall off after that
+ */
+#ifndef YY_BUF_SIZE
+#define YY_BUF_SIZE	(2 * YY_READ_BUF_SIZE)
+#endif
+
 /* %% [1.5] DFA */
 /* START of m4 controls */
 /* M4_MODE_NO_NULTRANS */
@@ -430,6 +458,12 @@ static yy_state_type yy_try_NUL_trans ( yy_state_type current_state  );
 static int yy_get_next_buffer ( void );
 static void yynoreturn yypanic ( const char* msg  );
 
+/* The name flex 2.6.4 gave yypanic(), which programs call themselves,
+ * even in their own first section, so it is defined before that. */
+#ifndef yy_fatal_error
+#define yy_fatal_error yypanic
+#endif
+
 struct yy_trans_info
 	{
 	/* We require that yy_verify and yy_nxt must be of the same size int. */
@@ -449,11 +483,13 @@ struct yy_trans_info
  */
 #define YY_DO_BEFORE_ACTION \
 	do { \
+	 \
 	(yytext_ptr) = yy_bp; \
 	 \
 	yyleng = (int) (yy_cp - yy_bp); \
 	 \
 	(yy_hold_char) = *yy_cp; \
+	(yy_hold_ptr) = yy_cp; \
 	*yy_cp = '\0'; \
  \
 	(yy_c_buf_p) = yy_cp; \
@@ -766,9 +802,9 @@ static const flex_int16_t yy_chk[651] = { 0,
       258,  258,  258,  258,  258,  258,  258,  258,  258,  258
 };
 
-/* Definitions for backing up.  We don't need them if yyreject()
- * is being used because then we use an alternative backing-up
- * technique instead.
+/* Definitions for backing up.  We don't need them if the scanner
+ * never backs up, or if yyreject() is being used because then we
+ * use an alternative backing-up technique instead.
  */
 static yy_state_type yy_last_accepting_state;
 static char *yy_last_accepting_cpos;
@@ -776,7 +812,6 @@ static char *yy_last_accepting_cpos;
 /* The intent behind this definition is that it'll catch
  * any uses of yyreject() which flex missed.
  */
-#define yyreject() reject_used_but_not_detected
 #define REJECT reject_used_but_not_detected
 
 #define yymore() yymore_used_but_not_detected
@@ -804,17 +839,6 @@ int comment_start_line = 0;
 char string_buffer[4096];
 char *string_buffer_ptr;
 
-typedef struct Symbol {
-    char *name;
-    struct Symbol *next;
-} Symbol;
-
-Symbol *symbol_table_head = NULL;
-
-void add_to_symbol_table(const char *name);
-void print_symbol_table(void);
-void free_symbol_table(void);
-
 void print_token(int line, const char *token_type, const char *text) {
     printf("L%-4d %-25s : %s\n", line, token_type, text);
 }
@@ -827,9 +851,9 @@ void print_error(int line, const char *error_type, const char *text) {
 void yyerror(const char *s);
 
 int yywrap(void);
-#line 831 "lex.yy.c"
+#line 855 "lex.yy.c"
 
-#line 833 "lex.yy.c"
+#line 857 "lex.yy.c"
 
 #define INITIAL 0
 #define IN_COMMENT 1
@@ -900,7 +924,7 @@ extern int yywrap ( void );
 
 #ifndef YY_NO_YYUNPUT
     
-    static void yyunput_r ( int c, char *buf_ptr  );
+    static void yyunput ( int c, char *buf_ptr  );
     
 #endif
 
@@ -914,53 +938,28 @@ static int yy_flex_strlen ( const char * );
 
 #ifndef YY_NO_YYINPUT
 
+/* As in flex 2.6.4, a C compiler sees this function as input() and a C++
+ * compiler sees it as yyinput(). Programs declare yyinput themselves, so
+ * the name is not defined for C. flex reads yyinput() in a rule's action
+ * as YY_CALL_INPUT(), which names whichever one exists. */
+#ifdef __cplusplus
 static int yyinput ( void );
-#ifndef __cplusplus
-#define input yyinput
-#endif
-
-#endif
-
-/*
- * Amount of stuff to slurp up with each read.
- * We assume the stdio library has already
- * chosen a fit size foe whatever platform
- * we're running on.  Some freestanding environments
- * have no BUFSIZ, so fall back to a fixed size there.
- */
-#ifndef YY_READ_BUF_SIZE
-#ifdef BUFSIZ
-#define YY_READ_BUF_SIZE BUFSIZ
+#define YY_CALL_INPUT yyinput
 #else
-#define YY_READ_BUF_SIZE 8192
-#endif
+static int input ( void );
+#define YY_CALL_INPUT input
 #endif
 
-/* Size of default input buffer. We want to be able to fit two
- * OS-level reads, but efficiency gains as the buffer size
- * increases fall off after that
- */
-#ifndef YY_BUF_SIZE
-#define YY_BUF_SIZE	(2 * YY_READ_BUF_SIZE)
 #endif
 
 /* Copy whatever the last rule matched to the standard output. */
-#ifndef yyecho
-#ifdef ECHO
-/* Legacy interface: a user-defined ECHO replaces the default action. */
-#define yyecho() ECHO
-#else
+#ifndef ECHO
 
 /* This used to be an fputs(), but since the string might contain NUL's,
  * we now use fwrite().
  */
-#define yyecho() do { if (fwrite( yytext, (size_t) yyleng, 1, yyout )) {} } while (0)
+#define ECHO do { if (fwrite( yytext, (size_t) yyleng, 1, yyout )) {} } while (0)
 
-#endif
-#endif
-/* Legacy interface */
-#ifndef ECHO
-#define ECHO yyecho()
 #endif
 
 #ifndef YY_EXIT_FAILURE
@@ -1056,6 +1055,12 @@ extern int yylex (void);
 #define YY_USER_ACTION
 #endif
 
+/* Code executed at the end of each rule. A program can define it, as with
+ * flex 2.6.4. The post-action option replaces it. */
+#ifndef YY_BREAK
+#define YY_BREAK /*LINTED*/break;
+#endif
+
 #define YY_RULE_SETUP \
 		YY_USER_ACTION
 
@@ -1098,16 +1103,17 @@ YY_DECL {
 	/* open scope of user declarationns */
 	{
 /* %% [4.0] user's declarations go here */
-#line 59 "lexer.l"
+#line 48 "lexer.l"
 
-#line 1104 "lex.yy.c"
+#line 1109 "lex.yy.c"
 
 		while ( /*CONSTCOND*/1 ) {		/* loops until end-of-file is reached */
 
+			/* Support of yytext. The character was taken from the end
+			 * of the last token, which is behind yy_c_buf_p when
+			 * yyinput() has read characters since. */
+			*(yy_hold_ptr) = (yy_hold_char);
 			yy_cp = (yy_c_buf_p);
-
-			/* Support of yytext. */
-			*yy_cp = (yy_hold_char);
 
 			/* yy_bp points to the position in yy_ch_buf of the start of
 			 * the current run.
@@ -1195,575 +1201,665 @@ YY_DECL {
 /* rule 1 can match eol */
 YY_RULE_SETUP
 
-#line 60 "lexer.l"
+#line 49 "lexer.l"
 { line_count++; } // Increment line counter
-	/*LINTED*/break;
+#line 1207 "lex.yy.c"
+	YY_BREAK
 	case 2:
 YY_RULE_SETUP
 
-#line 61 "lexer.l"
+#line 50 "lexer.l"
 ;   // skip other whitespace
-	/*LINTED*/break;
+#line 1214 "lex.yy.c"
+	YY_BREAK
 	case 3:
 YY_RULE_SETUP
 
-#line 63 "lexer.l"
+#line 52 "lexer.l"
 { comment_start_line = line_count; BEGIN(IN_COMMENT); }
-	/*LINTED*/break;
+#line 1221 "lex.yy.c"
+	YY_BREAK
 
+#line 1224 "lex.yy.c"
 	case 4:
 YY_RULE_SETUP
 
-#line 65 "lexer.l"
+#line 54 "lexer.l"
 { BEGIN(INITIAL); }
-	/*LINTED*/break;
+#line 1230 "lex.yy.c"
+	YY_BREAK
 	case 5:
 /* rule 5 can match eol */
 YY_RULE_SETUP
 
-#line 66 "lexer.l"
+#line 55 "lexer.l"
 { line_count++; }
-	/*LINTED*/break;
+#line 1238 "lex.yy.c"
+	YY_BREAK
 	case 6:
 YY_RULE_SETUP
 
-#line 67 "lexer.l"
+#line 56 "lexer.l"
 {  }
-	/*LINTED*/break;
+#line 1245 "lex.yy.c"
+	YY_BREAK
 	case 7:
 YY_RULE_SETUP
 
-#line 68 "lexer.l"
+#line 57 "lexer.l"
 {  }
-	/*LINTED*/break;
+#line 1252 "lex.yy.c"
+	YY_BREAK
 	case YY_STATE_EOF(IN_COMMENT):
-#line 69 "lexer.l"
+#line 58 "lexer.l"
 { print_error(comment_start_line,
                                    "Unterminated comment starting on line", "");
                        exit(0); }
-	/*LINTED*/break;
+#line 1259 "lex.yy.c"
+	YY_BREAK
 
+#line 1262 "lex.yy.c"
 	case 8:
 YY_RULE_SETUP
 
-#line 74 "lexer.l"
+#line 63 "lexer.l"
 { yylval.str = strdup(yytext); return BIT_STRING; }
-	/*LINTED*/break;
+#line 1268 "lex.yy.c"
+	YY_BREAK
 	case 9:
 YY_RULE_SETUP
 
-#line 75 "lexer.l"
+#line 64 "lexer.l"
 { yylval.str = strdup(yytext); return HEX_STRING; }
-	/*LINTED*/break;
+#line 1275 "lex.yy.c"
+	YY_BREAK
 	case 10:
 YY_RULE_SETUP
 
-#line 77 "lexer.l"
+#line 66 "lexer.l"
 { 
     string_buffer_ptr = string_buffer; 
     *string_buffer_ptr++ = '\''; 
     *string_buffer_ptr = '\0'; 
     BEGIN(IN_STRING); 
 }
-	/*LINTED*/break;
+#line 1287 "lex.yy.c"
+	YY_BREAK
 
+#line 1290 "lex.yy.c"
 	case 11:
 YY_RULE_SETUP
 
-#line 84 "lexer.l"
+#line 73 "lexer.l"
 { *string_buffer_ptr++ = '\'';  *string_buffer_ptr = '\0';
                BEGIN(INITIAL);
                yylval.str = strdup(string_buffer);
                return STRING_LITERAL; }
-	/*LINTED*/break;
+#line 1299 "lex.yy.c"
+	YY_BREAK
 	case 12:
 YY_RULE_SETUP
 
-#line 89 "lexer.l"
+#line 78 "lexer.l"
 { strcpy(string_buffer_ptr, yytext); string_buffer_ptr += yyleng; }
-	/*LINTED*/break;
+#line 1306 "lex.yy.c"
+	YY_BREAK
 	case 13:
 YY_RULE_SETUP
 
-#line 90 "lexer.l"
+#line 79 "lexer.l"
 { strcpy(string_buffer_ptr, yytext); string_buffer_ptr += yyleng; }
-	/*LINTED*/break;
+#line 1313 "lex.yy.c"
+	YY_BREAK
 	case 14:
 /* rule 14 can match eol */
 YY_RULE_SETUP
 
-#line 91 "lexer.l"
+#line 80 "lexer.l"
 { strcpy(string_buffer_ptr, yytext); string_buffer_ptr += yyleng; }
-	/*LINTED*/break;
+#line 1321 "lex.yy.c"
+	YY_BREAK
 	case 15:
 /* rule 15 can match eol */
 YY_RULE_SETUP
 
-#line 92 "lexer.l"
+#line 81 "lexer.l"
 { print_error(line_count, "Unterminated string literal", ""); line_count++; BEGIN(INITIAL); }
-	/*LINTED*/break;
+#line 1329 "lex.yy.c"
+	YY_BREAK
 	case YY_STATE_EOF(IN_STRING):
-#line 93 "lexer.l"
+#line 82 "lexer.l"
 { print_error(line_count, "Unterminated string literal at end of file", ""); exit(1); }
-	/*LINTED*/break;
+#line 1334 "lex.yy.c"
+	YY_BREAK
 
+#line 1337 "lex.yy.c"
 	case 16:
 YY_RULE_SETUP
 
-#line 97 "lexer.l"
+#line 86 "lexer.l"
 ;
-	/*LINTED*/break;
+#line 1343 "lex.yy.c"
+	YY_BREAK
 	case 17:
 YY_RULE_SETUP
 
-#line 99 "lexer.l"
+#line 88 "lexer.l"
 { return ','; }
-	/*LINTED*/break;
+#line 1350 "lex.yy.c"
+	YY_BREAK
 	case 18:
 YY_RULE_SETUP
 
-#line 100 "lexer.l"
+#line 89 "lexer.l"
 { return '.'; }
-	/*LINTED*/break;
+#line 1357 "lex.yy.c"
+	YY_BREAK
 	case 19:
 YY_RULE_SETUP
 
-#line 101 "lexer.l"
+#line 90 "lexer.l"
 { return ';'; }
-	/*LINTED*/break;
+#line 1364 "lex.yy.c"
+	YY_BREAK
 	case 20:
 YY_RULE_SETUP
 
-#line 102 "lexer.l"
+#line 91 "lexer.l"
 { return ':'; }
-	/*LINTED*/break;
+#line 1371 "lex.yy.c"
+	YY_BREAK
 	case 21:
 YY_RULE_SETUP
 
-#line 103 "lexer.l"
+#line 92 "lexer.l"
 { return '('; }
-	/*LINTED*/break;
+#line 1378 "lex.yy.c"
+	YY_BREAK
 	case 22:
 YY_RULE_SETUP
 
-#line 104 "lexer.l"
+#line 93 "lexer.l"
 { return ')'; }
-	/*LINTED*/break;
+#line 1385 "lex.yy.c"
+	YY_BREAK
 	case 23:
 YY_RULE_SETUP
 
-#line 105 "lexer.l"
+#line 94 "lexer.l"
 { return ARROW; }
-	/*LINTED*/break;
+#line 1392 "lex.yy.c"
+	YY_BREAK
 	case 24:
 YY_RULE_SETUP
 
-#line 106 "lexer.l"
+#line 95 "lexer.l"
 { return ARROW; }
-	/*LINTED*/break;
+#line 1399 "lex.yy.c"
+	YY_BREAK
 	case 25:
 YY_RULE_SETUP
 
-#line 109 "lexer.l"
+#line 98 "lexer.l"
 { return '+'; }
-	/*LINTED*/break;
+#line 1406 "lex.yy.c"
+	YY_BREAK
 	case 26:
 YY_RULE_SETUP
 
-#line 110 "lexer.l"
+#line 99 "lexer.l"
 { return '-'; }
-	/*LINTED*/break;
+#line 1413 "lex.yy.c"
+	YY_BREAK
 	case 27:
 YY_RULE_SETUP
 
-#line 111 "lexer.l"
+#line 100 "lexer.l"
 { return OP_EXPONENT; }
-	/*LINTED*/break;
+#line 1420 "lex.yy.c"
+	YY_BREAK
 	case 28:
 YY_RULE_SETUP
 
-#line 112 "lexer.l"
+#line 101 "lexer.l"
 { return '*'; }
-	/*LINTED*/break;
+#line 1427 "lex.yy.c"
+	YY_BREAK
 	case 29:
 YY_RULE_SETUP
 
-#line 113 "lexer.l"
+#line 102 "lexer.l"
 { return '/'; }
-	/*LINTED*/break;
+#line 1434 "lex.yy.c"
+	YY_BREAK
 	case 30:
 YY_RULE_SETUP
 
-#line 115 "lexer.l"
+#line 104 "lexer.l"
 { return OP_NE; }
-	/*LINTED*/break;
+#line 1441 "lex.yy.c"
+	YY_BREAK
 	case 31:
 YY_RULE_SETUP
 
-#line 116 "lexer.l"
+#line 105 "lexer.l"
 { return OP_NE; }
-	/*LINTED*/break;
+#line 1448 "lex.yy.c"
+	YY_BREAK
 	case 32:
 YY_RULE_SETUP
 
-#line 117 "lexer.l"
+#line 106 "lexer.l"
 { return OP_NLT; }
-	/*LINTED*/break;
+#line 1455 "lex.yy.c"
+	YY_BREAK
 	case 33:
 YY_RULE_SETUP
 
-#line 118 "lexer.l"
+#line 107 "lexer.l"
 { return OP_NGT; }
-	/*LINTED*/break;
+#line 1462 "lex.yy.c"
+	YY_BREAK
 	case 34:
 YY_RULE_SETUP
 
-#line 119 "lexer.l"
+#line 108 "lexer.l"
 { return OP_LE; }
-	/*LINTED*/break;
+#line 1469 "lex.yy.c"
+	YY_BREAK
 	case 35:
 YY_RULE_SETUP
 
-#line 120 "lexer.l"
+#line 109 "lexer.l"
 { return OP_GE; }
-	/*LINTED*/break;
+#line 1476 "lex.yy.c"
+	YY_BREAK
 	case 36:
 YY_RULE_SETUP
 
-#line 121 "lexer.l"
+#line 110 "lexer.l"
 { return '='; }
-	/*LINTED*/break;
+#line 1483 "lex.yy.c"
+	YY_BREAK
 	case 37:
 YY_RULE_SETUP
 
-#line 122 "lexer.l"
+#line 111 "lexer.l"
 { return '<'; }
-	/*LINTED*/break;
+#line 1490 "lex.yy.c"
+	YY_BREAK
 	case 38:
 YY_RULE_SETUP
 
-#line 123 "lexer.l"
+#line 112 "lexer.l"
 { return '>'; }
-	/*LINTED*/break;
+#line 1497 "lex.yy.c"
+	YY_BREAK
 	case 39:
 YY_RULE_SETUP
 
-#line 125 "lexer.l"
+#line 114 "lexer.l"
 { return OP_CONCAT; }
-	/*LINTED*/break;
+#line 1504 "lex.yy.c"
+	YY_BREAK
 	case 40:
 YY_RULE_SETUP
 
-#line 127 "lexer.l"
+#line 116 "lexer.l"
 { return OP_NOT; }
-	/*LINTED*/break;
+#line 1511 "lex.yy.c"
+	YY_BREAK
 	case 41:
 YY_RULE_SETUP
 
-#line 128 "lexer.l"
+#line 117 "lexer.l"
 { return '&'; }
-	/*LINTED*/break;
+#line 1518 "lex.yy.c"
+	YY_BREAK
 	case 42:
 YY_RULE_SETUP
 
-#line 129 "lexer.l"
+#line 118 "lexer.l"
 { return '|'; }
-	/*LINTED*/break;
+#line 1525 "lex.yy.c"
+	YY_BREAK
 	case 43:
 YY_RULE_SETUP
 
-#line 132 "lexer.l"
+#line 121 "lexer.l"
 { yylval.str = strdup(yytext); return INT_CONST; }
-	/*LINTED*/break;
+#line 1532 "lex.yy.c"
+	YY_BREAK
 	case 44:
 YY_RULE_SETUP
 
-#line 133 "lexer.l"
+#line 122 "lexer.l"
 { yylval.str = strdup(yytext); return FLOAT_CONST; }
-	/*LINTED*/break;
+#line 1539 "lex.yy.c"
+	YY_BREAK
 	case 45:
 /* rule 45 can match eol */
 YY_RULE_SETUP
 
-#line 134 "lexer.l"
+#line 123 "lexer.l"
 { yylval.str = strdup(yytext); return CHAR_CONST; }
-	/*LINTED*/break;
+#line 1547 "lex.yy.c"
+	YY_BREAK
 	case 46:
 YY_RULE_SETUP
 
-#line 135 "lexer.l"
+#line 124 "lexer.l"
 { yylval.str = strdup(yytext); return BIN_CONST; }
-	/*LINTED*/break;
+#line 1554 "lex.yy.c"
+	YY_BREAK
 	case 47:
 YY_RULE_SETUP
 
-#line 136 "lexer.l"
+#line 125 "lexer.l"
 { yylval.str = strdup(yytext); return COMPLEX_CONST; }
-	/*LINTED*/break;
+#line 1561 "lex.yy.c"
+	YY_BREAK
 	case 48:
 YY_RULE_SETUP
 
-#line 137 "lexer.l"
+#line 126 "lexer.l"
 { yyerror("Invalid identifier or number"); }
-	/*LINTED*/break;
+#line 1568 "lex.yy.c"
+	YY_BREAK
 	case 49:
 YY_RULE_SETUP
 
-#line 139 "lexer.l"
+#line 128 "lexer.l"
 { return KEYWORD_DECLARE; }
-	/*LINTED*/break;
+#line 1575 "lex.yy.c"
+	YY_BREAK
 	case 50:
 YY_RULE_SETUP
 
-#line 140 "lexer.l"
+#line 129 "lexer.l"
 { return KEYWORD_PROCEDURE; }
-	/*LINTED*/break;
+#line 1582 "lex.yy.c"
+	YY_BREAK
 	case 51:
 YY_RULE_SETUP
 
-#line 141 "lexer.l"
+#line 130 "lexer.l"
 { return KEYWORD_OPTIONS; }
-	/*LINTED*/break;
+#line 1589 "lex.yy.c"
+	YY_BREAK
 	case 52:
 YY_RULE_SETUP
 
-#line 142 "lexer.l"
+#line 131 "lexer.l"
 { return KEYWORD_MAIN; }
-	/*LINTED*/break;
+#line 1596 "lex.yy.c"
+	YY_BREAK
 	case 53:
 YY_RULE_SETUP
 
-#line 143 "lexer.l"
+#line 132 "lexer.l"
 { return KEYWORD_RECURSIVE; }
-	/*LINTED*/break;
+#line 1603 "lex.yy.c"
+	YY_BREAK
 	case 54:
 YY_RULE_SETUP
 
-#line 144 "lexer.l"
+#line 133 "lexer.l"
 { return KEYWORD_RETURNS; }
-	/*LINTED*/break;
+#line 1610 "lex.yy.c"
+	YY_BREAK
 	case 55:
 YY_RULE_SETUP
 
-#line 145 "lexer.l"
+#line 134 "lexer.l"
 { return KEYWORD_RETURN; }
-	/*LINTED*/break;
+#line 1617 "lex.yy.c"
+	YY_BREAK
 	case 56:
 YY_RULE_SETUP
 
-#line 146 "lexer.l"
+#line 135 "lexer.l"
 { return KEYWORD_CALL; }
-	/*LINTED*/break;
+#line 1624 "lex.yy.c"
+	YY_BREAK
 	case 57:
 YY_RULE_SETUP
 
-#line 147 "lexer.l"
+#line 136 "lexer.l"
 { return KEYWORD_END; }
-	/*LINTED*/break;
+#line 1631 "lex.yy.c"
+	YY_BREAK
 	case 58:
 YY_RULE_SETUP
 
-#line 149 "lexer.l"
+#line 138 "lexer.l"
 { return KEYWORD_FIXED; }
-	/*LINTED*/break;
+#line 1638 "lex.yy.c"
+	YY_BREAK
 	case 59:
 YY_RULE_SETUP
 
-#line 150 "lexer.l"
+#line 139 "lexer.l"
 { return KEYWORD_FLOAT; }
-	/*LINTED*/break;
+#line 1645 "lex.yy.c"
+	YY_BREAK
 	case 60:
 YY_RULE_SETUP
 
-#line 151 "lexer.l"
+#line 140 "lexer.l"
 { return KEYWORD_BINARY; }
-	/*LINTED*/break;
+#line 1652 "lex.yy.c"
+	YY_BREAK
 	case 61:
 YY_RULE_SETUP
 
-#line 152 "lexer.l"
+#line 141 "lexer.l"
 { return KEYWORD_DECIMAL; }
-	/*LINTED*/break;
+#line 1659 "lex.yy.c"
+	YY_BREAK
 	case 62:
 YY_RULE_SETUP
 
-#line 153 "lexer.l"
+#line 142 "lexer.l"
 { return KEYWORD_BIT; }
-	/*LINTED*/break;
+#line 1666 "lex.yy.c"
+	YY_BREAK
 	case 63:
 YY_RULE_SETUP
 
-#line 154 "lexer.l"
+#line 143 "lexer.l"
 { return KEYWORD_CHARACTER; }
-	/*LINTED*/break;
+#line 1673 "lex.yy.c"
+	YY_BREAK
 	case 64:
 YY_RULE_SETUP
 
-#line 155 "lexer.l"
+#line 144 "lexer.l"
 { return KEYWORD_COMPLEX; }
-	/*LINTED*/break;
+#line 1680 "lex.yy.c"
+	YY_BREAK
 	case 65:
 YY_RULE_SETUP
 
-#line 156 "lexer.l"
+#line 145 "lexer.l"
 { return KEYWORD_POINTER; }
-	/*LINTED*/break;
+#line 1687 "lex.yy.c"
+	YY_BREAK
 	case 66:
 YY_RULE_SETUP
 
-#line 157 "lexer.l"
+#line 146 "lexer.l"
 { return KEYWORD_VARYING; }
-	/*LINTED*/break;
+#line 1694 "lex.yy.c"
+	YY_BREAK
 	case 67:
 YY_RULE_SETUP
 
-#line 158 "lexer.l"
+#line 147 "lexer.l"
 { return KEYWORD_INITIAL; }
-	/*LINTED*/break;
+#line 1701 "lex.yy.c"
+	YY_BREAK
 	case 68:
 YY_RULE_SETUP
 
-#line 160 "lexer.l"
+#line 149 "lexer.l"
 { return KEYWORD_IF; }
-	/*LINTED*/break;
+#line 1708 "lex.yy.c"
+	YY_BREAK
 	case 69:
 YY_RULE_SETUP
 
-#line 161 "lexer.l"
+#line 150 "lexer.l"
 { return KEYWORD_THEN; }
-	/*LINTED*/break;
+#line 1715 "lex.yy.c"
+	YY_BREAK
 	case 70:
 YY_RULE_SETUP
 
-#line 162 "lexer.l"
+#line 151 "lexer.l"
 { return KEYWORD_ELSE; }
-	/*LINTED*/break;
+#line 1722 "lex.yy.c"
+	YY_BREAK
 	case 71:
 YY_RULE_SETUP
 
-#line 163 "lexer.l"
+#line 152 "lexer.l"
 { return KEYWORD_DO; }
-	/*LINTED*/break;
+#line 1729 "lex.yy.c"
+	YY_BREAK
 	case 72:
 YY_RULE_SETUP
 
-#line 164 "lexer.l"
+#line 153 "lexer.l"
 { return KEYWORD_WHILE; }
-	/*LINTED*/break;
+#line 1736 "lex.yy.c"
+	YY_BREAK
 	case 73:
 YY_RULE_SETUP
 
-#line 165 "lexer.l"
+#line 154 "lexer.l"
 { return KEYWORD_UNTIL; }
-	/*LINTED*/break;
+#line 1743 "lex.yy.c"
+	YY_BREAK
 	case 74:
 YY_RULE_SETUP
 
-#line 166 "lexer.l"
+#line 155 "lexer.l"
 { return KEYWORD_TO; }
-	/*LINTED*/break;
+#line 1750 "lex.yy.c"
+	YY_BREAK
 	case 75:
 YY_RULE_SETUP
 
-#line 167 "lexer.l"
+#line 156 "lexer.l"
 { return KEYWORD_BY; }
-	/*LINTED*/break;
+#line 1757 "lex.yy.c"
+	YY_BREAK
 	case 76:
 YY_RULE_SETUP
 
-#line 168 "lexer.l"
+#line 157 "lexer.l"
 { return KEYWORD_LEAVE; }
-	/*LINTED*/break;
+#line 1764 "lex.yy.c"
+	YY_BREAK
 	case 77:
 YY_RULE_SETUP
 
-#line 169 "lexer.l"
+#line 158 "lexer.l"
 { return KEYWORD_ITERATE; }
-	/*LINTED*/break;
+#line 1771 "lex.yy.c"
+	YY_BREAK
 	case 78:
 YY_RULE_SETUP
 
-#line 170 "lexer.l"
+#line 159 "lexer.l"
 { return KEYWORD_SELECT; }
-	/*LINTED*/break;
+#line 1778 "lex.yy.c"
+	YY_BREAK
 	case 79:
 YY_RULE_SETUP
 
-#line 171 "lexer.l"
+#line 160 "lexer.l"
 { return KEYWORD_WHEN; }
-	/*LINTED*/break;
+#line 1785 "lex.yy.c"
+	YY_BREAK
 	case 80:
 YY_RULE_SETUP
 
-#line 172 "lexer.l"
+#line 161 "lexer.l"
 { return KEYWORD_OTHERWISE; }
-	/*LINTED*/break;
+#line 1792 "lex.yy.c"
+	YY_BREAK
 	case 81:
 YY_RULE_SETUP
 
-#line 173 "lexer.l"
+#line 162 "lexer.l"
 { return KEYWORD_GO; }
-	/*LINTED*/break;
+#line 1799 "lex.yy.c"
+	YY_BREAK
 	case 82:
 YY_RULE_SETUP
 
-#line 174 "lexer.l"
+#line 163 "lexer.l"
 { return KEYWORD_GOTO; }
-	/*LINTED*/break;
+#line 1806 "lex.yy.c"
+	YY_BREAK
 	case 83:
 YY_RULE_SETUP
 
-#line 176 "lexer.l"
+#line 165 "lexer.l"
 { return KEYWORD_PUT; }
-	/*LINTED*/break;
+#line 1813 "lex.yy.c"
+	YY_BREAK
 	case 84:
 YY_RULE_SETUP
 
-#line 177 "lexer.l"
+#line 166 "lexer.l"
 { return KEYWORD_GET; }
-	/*LINTED*/break;
+#line 1820 "lex.yy.c"
+	YY_BREAK
 	case 85:
 YY_RULE_SETUP
 
-#line 178 "lexer.l"
+#line 167 "lexer.l"
 { return KEYWORD_SKIP; }
-	/*LINTED*/break;
+#line 1827 "lex.yy.c"
+	YY_BREAK
 	case 86:
 YY_RULE_SETUP
 
-#line 179 "lexer.l"
+#line 168 "lexer.l"
 { return KEYWORD_LIST; }
-	/*LINTED*/break;
+#line 1834 "lex.yy.c"
+	YY_BREAK
 	case 87:
 YY_RULE_SETUP
 
-#line 180 "lexer.l"
+#line 169 "lexer.l"
 { return KEYWORD_EDIT; }
-	/*LINTED*/break;
+#line 1841 "lex.yy.c"
+	YY_BREAK
 	case 88:
 YY_RULE_SETUP
 
-#line 182 "lexer.l"
-{ 
-                        add_to_symbol_table(yytext); 
-                        yylval.str = strdup(yytext); return IDENTIFIER; 
-                     }
-	/*LINTED*/break;
+#line 171 "lexer.l"
+{ yylval.str = strdup(yytext); return IDENTIFIER; }
+#line 1848 "lex.yy.c"
+	YY_BREAK
 	case 89:
 YY_RULE_SETUP
 
-#line 189 "lexer.l"
+#line 175 "lexer.l"
 { yyerror("Unknown character"); }
-	/*LINTED*/break;
+#line 1855 "lex.yy.c"
+	YY_BREAK
 	case 90:
 /* rule 90 can match eol */
 YY_RULE_SETUP
 
-#line 190 "lexer.l"
-yyecho();
-	/*LINTED*/break;
-#line 1766 "lex.yy.c"
-#line 1767 "lex.yy.c"
+ECHO;
+	YY_BREAK
+#line 1863 "lex.yy.c"
 	case YY_STATE_EOF(INITIAL):
 		yyterminate();
 
@@ -1852,7 +1948,7 @@ yyecho();
 							 */
 							(yy_c_buf_p) = (yytext_ptr) + YY_MORE_ADJ;
 
-							yy_act = YY_STATE_EOF(yystart());
+							yy_act = YY_STATE_EOF(YY_START);
 							goto do_action;
 						} else {
 							if ( ! (yy_did_buffer_switch_on_eof) ) {
@@ -2135,7 +2231,7 @@ yy_is_jam = (yy_current_state == YY_JAMSTATE);
 }
 
 #ifndef YY_NO_YYUNPUT
-static void yyunput_r (int c, char * yy_bp )
+static void yyunput (int c, char * yy_bp )
 
 {
 	char *yy_cp;
@@ -2143,7 +2239,7 @@ static void yyunput_r (int c, char * yy_bp )
 	yy_cp = (yy_c_buf_p);
 
 	/* undo effects of setting up yytext */
-	*yy_cp = (yy_hold_char);
+	*(yy_hold_ptr) = (yy_hold_char);
 
 	if ( yy_cp < YY_CURRENT_BUFFER_LVALUE->yy_ch_buf + 2 ) {
 		/* need to shift things up to make room */
@@ -2171,18 +2267,29 @@ static void yyunput_r (int c, char * yy_bp )
 
 	(yytext_ptr) = yy_bp;
 	(yy_hold_char) = *yy_cp;
+	(yy_hold_ptr) = yy_cp;
 	(yy_c_buf_p) = yy_cp;
 }
 
 #endif	/* ifndef YY_NO_YYINPUT */
 
 #ifndef YY_NO_YYINPUT
+#ifdef __cplusplus
 int yyinput (void)
+#else
+int input (void)
+#endif
 
 {
 	int c;
+	int hold_offset;
 	
-	*(yy_c_buf_p) = (yy_hold_char);
+	/* Put back the character under the end of yytext, so that every
+	 * character of the input is in place while we read. It is replaced
+	 * by the NUL again before we return: yytext ends where the token
+	 * ends, and no character after it is ever changed. */
+	hold_offset = (int) ((yy_hold_ptr) - (yytext_ptr));
+	*(yy_hold_ptr) = (yy_hold_char);
 
 	if ( *(yy_c_buf_p) == YY_END_OF_BUFFER_CHAR ) {
 		/* yy_c_buf_p now points to the character we want to return.
@@ -2234,10 +2341,19 @@ int yyinput (void)
 				if ( ! (yy_did_buffer_switch_on_eof) ) {
 					YY_NEW_FILE;
 				}
-				return yyinput();
+				return YY_CALL_INPUT();
 
 			case EOB_ACT_CONTINUE_SCAN:
 				(yy_c_buf_p) = (yytext_ptr) + offset;
+				/* unput() can leave the end of yytext in front of
+				 * yytext_ptr, which the refill did not keep, and
+				 * yytext then ends at its start. If yytext ended at
+				 * the old end of the buffer, new input is there now. */
+				if ( hold_offset < 0 ) {
+					hold_offset = 0;
+				}
+				(yy_hold_ptr) = (yytext_ptr) + hold_offset;
+				(yy_hold_char) = *(yy_hold_ptr);
 				break;
 			default:
 				YY_FATAL_ERROR("unexpected return value from yy_get_next_buffer()");
@@ -2246,8 +2362,8 @@ int yyinput (void)
 	}
 
 	c = *(unsigned char *) (yy_c_buf_p);	/* cast for 8-bit char's */
-	*(yy_c_buf_p) = '\0';	/* preserve yytext */
-	(yy_hold_char) = *++(yy_c_buf_p);
+	++(yy_c_buf_p);
+	*(yy_hold_ptr) = '\0';	/* preserve yytext */
 
 	return c;
 }
@@ -2301,7 +2417,7 @@ void yy_switch_to_buffer  (yybuffer  new_buffer )
 	}
 	if ( yy_current_buffer() ) {
 		/* Flush out information for old buffer. */
-		*(yy_c_buf_p) = (yy_hold_char);
+		*(yy_hold_ptr) = (yy_hold_char);
 		YY_CURRENT_BUFFER_LVALUE->yy_buf_pos = (yy_c_buf_p);
 		YY_CURRENT_BUFFER_LVALUE->yy_n_chars = (yy_n_chars);
 	}
@@ -2326,6 +2442,7 @@ static void yy_load_buffer_state  (void)
 	yyin = YY_CURRENT_BUFFER_LVALUE->yy_input_file;
 
 	(yy_hold_char) = *(yy_c_buf_p);
+	(yy_hold_ptr) = (yy_c_buf_p);
 
 }
 
@@ -2341,7 +2458,7 @@ yybuffer yy_create_buffer  (FILE * file, int  size )
 {
 	yybuffer b;
 
-	b = (yybuffer) yyalloc( sizeof( struct yy_buffer_state )  );
+	b = (yybuffer) yyalloc( sizeof( *b )  );
 	if (  b == NULL ) {
 		YY_FATAL_ERROR( "out of dynamic memory in yy_create_buffer()" );
 	}
@@ -2449,6 +2566,7 @@ void yy_flush_buffer (yybuffer  b )
 	b->yy_buf_pos = &b->yy_ch_buf[0];
 
 	b->yy_at_bol = 1;
+	b->yy_at_bol_before_match = 1;
 	b->yy_buffer_status = YY_BUFFER_NEW;
 
 	if ( b == yy_current_buffer() ) {
@@ -2475,7 +2593,7 @@ void yypush_buffer_state (yybuffer new_buffer )
 	/* This block is copied from yy_switch_to_buffer. */
 	if ( yy_current_buffer() != NULL ) {
 		/* Flush out information for old buffer. */
-		*(yy_c_buf_p) = (yy_hold_char);
+		*(yy_hold_ptr) = (yy_hold_char);
 		YY_CURRENT_BUFFER_LVALUE->yy_buf_pos = (yy_c_buf_p);
 		YY_CURRENT_BUFFER_LVALUE->yy_n_chars = (yy_n_chars);
 	}
@@ -2529,14 +2647,14 @@ static void yyensure_buffer_stack (void)
 		 * immediate realloc on the next call.
 		 */
 		num_to_alloc = 1; /* After all that talk, this was set to 1 anyways... */
-		(yy_buffer_stack) = (struct yy_buffer_state**)yyalloc
-								(num_to_alloc * sizeof(struct yy_buffer_state*)
+		(yy_buffer_stack) = (yybuffer *) yyalloc
+								(num_to_alloc * sizeof(yybuffer)
 								);
 		if ( (yy_buffer_stack) == NULL ) {
 			YY_FATAL_ERROR( "out of dynamic memory in yyensure_buffer_stack()" );
 		}
 
-		memset((yy_buffer_stack), 0, num_to_alloc * sizeof(struct yy_buffer_state*));
+		memset((yy_buffer_stack), 0, num_to_alloc * sizeof(yybuffer));
 
 		(yy_buffer_stack_max) = num_to_alloc;
 		(yy_buffer_stack_top) = 0;
@@ -2548,15 +2666,15 @@ static void yyensure_buffer_stack (void)
 		yy_size_t grow_size = 8 /* arbitrary grow size */;
 
 		num_to_alloc = (yy_buffer_stack_max) + grow_size;
-		(yy_buffer_stack) = (struct yy_buffer_state**)yyrealloc
+		(yy_buffer_stack) = (yybuffer *) yyrealloc
 								((yy_buffer_stack),
-								num_to_alloc * sizeof(struct yy_buffer_state*)
+								num_to_alloc * sizeof(yybuffer)
 								);
 		if ((yy_buffer_stack) == NULL) {
 			YY_FATAL_ERROR( "out of dynamic memory in yyensure_buffer_stack()" );
 		}
 		/* zero only the new slots.*/
-		memset((yy_buffer_stack) + (yy_buffer_stack_max), 0, grow_size * sizeof(struct yy_buffer_state*));
+		memset((yy_buffer_stack) + (yy_buffer_stack_max), 0, grow_size * sizeof(yybuffer));
 		(yy_buffer_stack_max) = num_to_alloc;
 	}
 }
@@ -2577,7 +2695,7 @@ yybuffer yy_scan_buffer  (char * base, yy_size_t  size )
 		/* They forgot to leave room for the EOB's. */
 		return NULL;
 	}
-	b = (yybuffer) yyalloc( sizeof( struct yy_buffer_state )  );
+	b = (yybuffer) yyalloc( sizeof( *b )  );
 	if ( b == NULL ) {
 		YY_FATAL_ERROR( "out of dynamic memory in yy_scan_buffer()" );
 	}
@@ -2588,6 +2706,7 @@ yybuffer yy_scan_buffer  (char * base, yy_size_t  size )
 	b->yy_n_chars = b->yy_buf_size;
 	b->yy_is_interactive = 0;
 	b->yy_at_bol = 1;
+	b->yy_at_bol_before_match = 1;
 	b->yy_fill_buffer = 0;
 	b->yy_buffer_status = YY_BUFFER_NEW;
 
@@ -2662,12 +2781,16 @@ yybuffer yy_scan_bytes  (const char * yybytes, int  _yybytes_len ) {
 		int yyless_macro_arg = (n); \
 		YY_LESS_LINENO(yyless_macro_arg);\
  \
-			yytext[yyleng] = (yy_hold_char); \
+			*(yy_hold_ptr) = (yy_hold_char); \
 			(yy_c_buf_p) = yytext + yyless_macro_arg; \
  \
 			(yy_hold_char) = *(yy_c_buf_p); \
+			(yy_hold_ptr) = (yy_c_buf_p); \
 			*(yy_c_buf_p) = '\0'; \
 			yyleng = yyless_macro_arg; \
+			YY_CURRENT_BUFFER_LVALUE->yy_at_bol = ( yyleng > 0 ) ? \
+				(yytext[yyleng - 1] == '\n') : \
+				YY_CURRENT_BUFFER_LVALUE->yy_at_bol_before_match; \
 	} while ( 0 )
 
 /* Accessor  methods (get/set functions) to struct members. */
@@ -2831,60 +2954,8 @@ void yyfree (void * ptr ) {
 			free( (char *) ptr );	/* see yyrealloc() for (char *) cast */
 }
 
-#line 190 "lexer.l"
+#line 176 "lexer.l"
 
-
-void add_to_symbol_table(const char *name) {
-    
-    char *upper = strdup(name);
-    if (!upper) {
-        perror("Failed to allocate memory for symbol");
-        exit(1);
-    }
-    for (char *p = upper; *p; p++)
-        *p = toupper((unsigned char)*p);
-
-    
-    Symbol *current = symbol_table_head;
-    while (current != NULL) {
-        if (strcmp(current->name, upper) == 0) {
-            free(upper);
-            return; 
-        }
-        current = current->next;
-    }
-
-    
-    Symbol *new_symbol = (Symbol *)malloc(sizeof(Symbol));
-    if (!new_symbol) {
-        perror("Failed to allocate memory for symbol");
-        exit(1);
-    }
-    new_symbol->name = upper;
-    new_symbol->next = symbol_table_head;
-    symbol_table_head = new_symbol;
-}
-
-void free_symbol_table(void) {
-    Symbol *current = symbol_table_head;
-    while (current) {
-        Symbol *next = current->next;
-        free(current->name);
-        free(current);
-        current = next;
-    }
-    symbol_table_head = NULL;
-}
-
-void print_symbol_table(void) {
-    printf("\n--- Symbol Table (Unique Identifiers) ---\n");
-    Symbol *current = symbol_table_head;
-    while (current != NULL) {
-        printf("  %s\n", current->name);
-        current = current->next;
-    }
-    printf("-----------------------------------------\n");
-}
 
 int yywrap(void) {
     return 1; // Signal that there are no more files to process
