@@ -405,6 +405,8 @@ static Type* check_subscripts(const char* name, Type* array_type, ASTNode* arg_l
     return array_type;
 }
 
+static Type* current_return_type = NULL;
+
 void check_semantics(ASTNode *node) {
     if (!node) return;
 
@@ -414,11 +416,34 @@ void check_semantics(ASTNode *node) {
         ASTNode* procedure = node->children[1];
         ASTNode* body = procedure->children[2];
 
+        char* name = get_declarator_name(node);
+        Symbol* sym = lookup_symbol(name);
+        free(name);
+
+        Type* old_return_type = current_return_type;
+        current_return_type = sym && sym->kind == SYM_FUNCTION
+            ? sym->type->data.function_info.return_type : NULL;
+
         enter_scope();
 
         check_semantics(body);
 
         leave_scope();
+
+        current_return_type = old_return_type;
+        return;
+    }
+
+    if (strcmp(node->node_type, "Return") == 0) {
+        if (node->num_children == 0) return;
+
+        ASTNode* value = node->children[0];
+        check_semantics(value);
+
+        if (value->type && current_return_type &&
+            !are_types_compatible(current_return_type, value->type)) {
+            fprintf(stderr, "Semantic Error: Type mismatch in RETURN.\n");
+        }
         return;
     }
 
