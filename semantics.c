@@ -339,7 +339,6 @@ void register_procedures(ASTNode *node) {
         insert_symbol(func_name, func_type, SYM_FUNCTION);
 
         free(func_name);
-        return;
     }
 
     for (int i = 0; i < node->num_children; i++) {
