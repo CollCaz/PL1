@@ -102,9 +102,12 @@ CHAR_CONST      '\'([^\'\\]|\\.)\''
 "/"                  { return '/'; }
 
 "¬="                 { return OP_NE; }
+"^="                  { return OP_NE; }
 "<>"                 { return OP_NE; }
 "¬<"                 { return OP_NLT; }
+"^<"                  { return OP_NLT; }
 "¬>"                 { return OP_NGT; }
+"^>"                  { return OP_NGT; }
 "<="                 { return OP_LE; }
 ">="                 { return OP_GE; }
 "="                  { return '='; }
@@ -114,6 +117,7 @@ CHAR_CONST      '\'([^\'\\]|\\.)\''
 "||"                 { return OP_CONCAT; }
 
 "¬"                  { return OP_NOT; }
+"^"                   { return OP_NOT; }
 "&"                  { return '&'; }
 "|"                  { return '|'; }
 
