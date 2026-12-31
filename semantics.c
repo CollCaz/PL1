@@ -434,6 +434,22 @@ void check_semantics(ASTNode *node) {
         return;
     }
 
+    if (strcmp(node->node_type, "IfStatement") == 0 ||
+        strcmp(node->node_type, "IfElseStatement") == 0) {
+        ASTNode* cond = node->children[0];
+
+        for (int i = 0; i < node->num_children; i++) {
+            check_semantics(node->children[i]);
+
+            if (i == 0 && cond->type &&
+                (cond->type->kind != TYPE_BASE ||
+                 strcmp(cond->type->data.base_info.base_name, "BIT") != 0)) {
+                fprintf(stderr, "Semantic Error: IF condition is not a BIT expression.\n");
+            }
+        }
+        return;
+    }
+
     if (strcmp(node->node_type, "Return") == 0) {
         if (node->num_children == 0) return;
 
