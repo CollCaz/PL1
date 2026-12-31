@@ -100,18 +100,31 @@ simple
     | KEYWORD_GO KEYWORD_TO IDENTIFIER ';'    { $$ = create_node("GotoStatement", $3, 0); free($3); }
     | KEYWORD_LEAVE opt_id ';'           { $$ = create_node("LeaveStatement", NULL, 1, $2); }
     | KEYWORD_ITERATE opt_id ';'         { $$ = create_node("IterateStatement", NULL, 1, $2); }
-    | KEYWORD_IF expr KEYWORD_THEN stmt %prec LOWER_THAN_ELSE
+    | KEYWORD_IF expr then stmt %prec LOWER_THAN_ELSE
                                     { $$ = create_node("IfStatement", NULL, 2, $2, $4); }
-    | KEYWORD_IF expr KEYWORD_THEN stmt KEYWORD_ELSE stmt
+    | KEYWORD_IF expr then stmt KEYWORD_ELSE stmt
                                     { $$ = create_node("IfElseStatement", NULL, 3, $2, $4, $6); }
     | do_group                      { $$ = $1; }
     | select_stmt                   { $$ = $1; }
     | KEYWORD_PROCEDURE opt_params proc_opts ';' stmts KEYWORD_END opt_id ';'
                                     { $$ = create_node("Procedure", NULL, 4, $2, $3, $5, $7); }
-    | KEYWORD_DECLARE decl_list ';'      { $$ = create_node("Declaration", NULL, 1, $2); }
+    | KEYWORD_DECLARE decl_list decl_end   { $$ = create_node("Declaration", NULL, 1, $2); }
     | KEYWORD_PUT io_opts ';'            { $$ = create_node("PutStatement", NULL, 1, $2); }
     | KEYWORD_GET io_opts ';'            { $$ = create_node("GetStatement", NULL, 1, $2); }
     | ';'                           { $$ = create_node("EmptyStatement", ";", 0); }
+    | error ';'                     { $$ = create_node("EmptyStatement", ";", 0); }
+    ;
+
+/* Error recovery: a missing THEN or declaration ';' is reported, then
+   parsing carries on as if it had been there. */
+then
+    : KEYWORD_THEN
+    | error
+    ;
+
+decl_end
+    : ';'
+    | error
     ;
 
 do_group
@@ -304,6 +317,7 @@ int main(int argc, char **argv) {
     init_symbol_table();
     int result = yyparse();
     fclose(file);
+    if (yynerrs > 0) result = 1;
     if (result == 0 && ast_root) {
         printf("\n--- Abstract Syntax Tree ---\n");
         print_ast(ast_root, 0);
