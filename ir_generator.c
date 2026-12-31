@@ -611,6 +611,8 @@ Operand Generate_IR(ASTNode *node) {
         result_op = generate_string_literal(node);
     } else if (strcmp(node->node_type, "BinaryConstant") == 0) {
         result_op = create_operand_int(strtol(node->value, NULL, 2));
+    } else if (strcmp(node->node_type, "BitString") == 0) {
+        result_op = create_operand_int(strtol(node->value + 1, NULL, 2));
     } else if (strcmp(node->node_type, "Assignment") == 0) {
         arg1_op = Generate_IR(node->children[1]);
         ASTNode* lhs = node->children[0];
