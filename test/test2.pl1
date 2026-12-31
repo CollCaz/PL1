@@ -1,0 +1,26 @@
+COND_TEST: PROCEDURE OPTIONS (MAIN);
+    DCL SCORE FIXED BINARY(31);
+    DCL GRADE CHAR(1);
+    DCL PASSED BIT(1);
+
+    SCORE = 82;
+
+    IF SCORE >= 60 THEN
+        DO;
+            PASSED = '1'B;
+            IF SCORE >= 90 THEN
+                GRADE = 'A';
+            ELSE IF SCORE >= 80 THEN
+                GRADE = 'B';
+            ELSE
+                GRADE = 'C';
+        END;
+    ELSE
+        DO;
+            PASSED = '0'B;
+            GRADE = 'F';
+        END;
+
+    PUT LIST('PASSED:', PASSED, 'GRADE:', GRADE);
+    /* Expected: PASSED: 1 GRADE: B */
+END COND_TEST;

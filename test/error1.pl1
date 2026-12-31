@@ -1,0 +1,13 @@
+SYNTAX_ERR_TEST: PROCEDURE OPTIONS (MAIN);
+    DCL (A, B, C) FIXED BINARY(31)   /* Error 1: Missing semicolon */
+
+    A = (10 + 5 * 2;                 /* Error 2: Unbalanced parenthesis */
+    B = 20;
+
+    IF A > B                         /* Error 3: Missing THEN keyword */
+        C = A;
+    ELSE
+        C = B;
+
+    PUT LIST('C:', C);
+/* Error 4: Missing END SYNTAX_ERR_TEST; */

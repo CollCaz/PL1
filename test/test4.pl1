@@ -1,0 +1,24 @@
+STRUCT_ARRAY_TEST: PROCEDURE OPTIONS (MAIN);
+    /* Structure declaration using PL/I level numbers */
+    DCL 1 STUDENT,
+          2 ID FIXED BINARY(31),
+          2 GRADES(3) FIXED BINARY(31),
+          2 AVERAGE FIXED BINARY(31);
+
+    DCL (I, TOTAL) FIXED BINARY(31);
+
+    STUDENT.ID = 1042;
+    STUDENT.GRADES(1) = 75;
+    STUDENT.GRADES(2) = 85;
+    STUDENT.GRADES(3) = 95;
+
+    TOTAL = 0;
+    DO I = 1 TO 3;
+        TOTAL = TOTAL + STUDENT.GRADES(I);
+    END;
+
+    STUDENT.AVERAGE = TOTAL / 3;
+
+    PUT LIST('ID:', STUDENT.ID, 'AVG:', STUDENT.AVERAGE);
+    /* Expected: ID: 1042 AVG: 85 */
+END STRUCT_ARRAY_TEST;

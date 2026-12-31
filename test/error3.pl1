@@ -1,0 +1,14 @@
+SCOPE_ERR_TEST: PROCEDURE OPTIONS (MAIN);
+    DCL X FIXED BINARY(31);
+    DCL X CHAR(5);                   /* Error 1: Duplicate declaration in same scope */
+
+    INNER_PROC: PROCEDURE;
+        DCL LOCAL_VAR FIXED BINARY(31);
+        LOCAL_VAR = 42;
+    END INNER_PROC;
+
+    X = UNDECLARED_VAR + 10;         /* Error 2: Use of undeclared variable */
+    X = LOCAL_VAR;                   /* Error 3: Out-of-scope access to INNER_PROC variable */
+
+    PUT LIST('X:', X);
+END SCOPE_ERR_TEST;

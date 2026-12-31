@@ -1,0 +1,14 @@
+TYPE_ERR_TEST: PROCEDURE OPTIONS (MAIN);
+    DCL COUNT FIXED BINARY(31);
+    DCL NAME CHAR(10);
+    DCL FLAG BIT(1);
+
+    NAME = 'ALICE';
+    COUNT = NAME + 5;                /* Error 1: Arithmetic on CHAR and FIXED */
+    FLAG = 'HELLO';                  /* Error 2: Assigning CHAR to BIT(1) */
+
+    IF NAME THEN                     /* Error 3: Non-boolean condition in IF */
+        COUNT = 1;
+
+    COUNT = FLAG & 10;               /* Error 4: Logical AND with FIXED integer */
+END TYPE_ERR_TEST;

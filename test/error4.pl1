@@ -1,0 +1,15 @@
+STRUCT_ARRAY_ERR: PROCEDURE OPTIONS (MAIN);
+    DCL 1 ITEM,
+          2 ID FIXED BINARY(31),
+          2 PRICES(3) FIXED BINARY(31);
+
+    DCL INDEX_STR CHAR(2);
+    DCL VAL FIXED BINARY(31);
+
+    ITEM.NAME = 100;                 /* Error 1: Nonexistent structure member */
+    ITEM.ID(1) = 5;                  /* Error 2: Indexing a scalar field */
+    VAL = ITEM.PRICES(1, 2);         /* Error 3: Wrong number of dimensions (2 vs 1) */
+
+    INDEX_STR = 'AB';
+    VAL = ITEM.PRICES(INDEX_STR);    /* Error 4: Non-integer array subscript */
+END STRUCT_ARRAY_ERR;

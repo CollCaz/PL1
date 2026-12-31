@@ -1,0 +1,22 @@
+LOOP_TEST: PROCEDURE OPTIONS (MAIN);
+    DCL (I, SUM_ODD, COUNTER, FACT) FIXED BINARY(31);
+
+    /* 1. Count-controlled loop: sum of odd numbers from 1 to 9 */
+    SUM_ODD = 0;
+    DO I = 1 TO 9 BY 2;
+        SUM_ODD = SUM_ODD + I;
+    END;
+    /* Expected: 1 + 3 + 5 + 7 + 9 = 25 */
+
+    /* 2. Condition-controlled loop: factorial of 5 */
+    COUNTER = 1;
+    FACT = 1;
+    DO WHILE (COUNTER <= 5);
+        FACT = FACT * COUNTER;
+        COUNTER = COUNTER + 1;
+    END;
+    /* Expected: 120 */
+
+    PUT LIST('SUM_ODD:', SUM_ODD);
+    PUT LIST('FACTORIAL:', FACT);
+END LOOP_TEST;

@@ -1,0 +1,20 @@
+EXPR_TEST: PROCEDURE OPTIONS (MAIN);
+    DCL (A, B, C, RESULT) FIXED BINARY(31);
+    DCL (FLAG1, FLAG2, FINAL_FLAG) BIT(1);
+
+    A = 10;
+    B = 5;
+    C = 2;
+
+    /* Tests precedence: exponentiation, mult/div, add/sub, and parentheses */
+    RESULT = (A + B) * C - (B ** 2) / 5;
+    /* Expected: (15 * 2) - (25 / 5) = 30 - 5 = 25 */
+
+    /* Tests relational and logical operators */
+    FLAG1 = (A > B) & (C = 2);          /* True (1) */
+    FLAG2 = (A = 0) | (B < C);          /* False (0) */
+    FINAL_FLAG = FLAG1 & (^FLAG2);      /* True (1) */
+
+    PUT LIST('RESULT:', RESULT);
+    PUT LIST('FINAL_FLAG:', FINAL_FLAG);
+END EXPR_TEST;

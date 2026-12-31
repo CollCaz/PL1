@@ -1,0 +1,30 @@
+FUNC_TEST: PROCEDURE OPTIONS (MAIN);
+    DCL (X, Y, MAX_VAL, REC_RESULT) FIXED BINARY(31);
+
+    /* Internal function: returns the maximum of two integers */
+    FIND_MAX: PROCEDURE (A, B) RETURNS (FIXED BINARY(31));
+        DCL (A, B) FIXED BINARY(31);
+        IF A > B THEN
+            RETURN (A);
+        ELSE
+            RETURN (B);
+    END FIND_MAX;
+
+    /* Recursive function: calculates sum from 1 to N */
+    SUM_TO_N: PROCEDURE (N) RECURSIVE RETURNS (FIXED BINARY(31));
+        DCL N FIXED BINARY(31);
+        IF N <= 1 THEN
+            RETURN (N);
+        ELSE
+            RETURN (N + SUM_TO_N(N - 1));
+    END SUM_TO_N;
+
+    X = 14;
+    Y = 27;
+
+    MAX_VAL = FIND_MAX(X, Y);
+    REC_RESULT = SUM_TO_N(5);
+
+    PUT LIST('MAX:', MAX_VAL);       /* Expected: 27 */
+    PUT LIST('SUM_TO_N:', REC_RESULT); /* Expected: 15 */
+END FUNC_TEST;

@@ -1,0 +1,13 @@
+FUNC_ERR_TEST: PROCEDURE OPTIONS (MAIN);
+    DCL (RES, X) FIXED BINARY(31);
+
+    ADD_NUMS: PROCEDURE (A, B) RETURNS (FIXED BINARY(31));
+        DCL (A, B) FIXED BINARY(31);
+        RETURN ('INVALID');          /* Error 1: Returning CHAR instead of FIXED */
+    END ADD_NUMS;
+
+    X = 5;
+    RES = ADD_NUMS(X);               /* Error 2: Too few arguments (1 instead of 2) */
+    RES = ADD_NUMS(X, 'TEXT');       /* Error 3: Argument type mismatch (CHAR vs FIXED) */
+    RES = UNKNOWN_FUNC(1, 2);        /* Error 4: Call to undefined function */
+END FUNC_ERR_TEST;
