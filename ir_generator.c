@@ -525,6 +525,21 @@ static Operand array_offset(ASTNode* node) {
     return offset_op;
 }
 
+static Operand member_offset(ASTNode* node) {
+    ASTNode* member = node->children[1];
+    int offset = get_member_offset(node->children[0]->type, member->value);
+    if (offset == -1) {
+        fprintf(stderr, "IR Generation Error: Member '%s' not found in struct.\n", member->value);
+        return create_operand_none();
+    }
+    if (strcmp(member->node_type, "CallOrSubscript") != 0) return create_operand_int(offset);
+    Operand element_op = array_offset(member);
+    if (element_op.type == OP_NONE) return element_op;
+    Operand offset_op = create_operand_temp();
+    emit(IR_ADD, offset_op, element_op, create_operand_int(offset));
+    return offset_op;
+}
+
 Operand generate_call_or_subscript(ASTNode *node) {
     Symbol* sym = lookup_symbol(node->value);
     if (sym && sym->kind == SYM_FUNCTION) return generate_call(node);
@@ -622,10 +637,8 @@ Operand Generate_IR(ASTNode *node) {
             result_op = arg1_op;
         } else if (strcmp(lhs->node_type, "MemberAccess") == 0) {
             Operand struct_op = Generate_IR(lhs->children[0]);
-            char* member_name = lhs->children[1]->value;
-            int offset = get_member_offset(lhs->children[0]->type, member_name);
-            if (offset != -1) emit(IR_INDEX_STORE, struct_op, create_operand_int(offset), arg1_op);
-            else fprintf(stderr, "IR Generation Error: Member '%s' not found for struct assignment.\n", member_name);
+            Operand offset_op = member_offset(lhs);
+            if (offset_op.type != OP_NONE) emit(IR_INDEX_STORE, struct_op, offset_op, arg1_op);
             result_op = arg1_op;
         } else if (strcmp(lhs->node_type, "Identifier") == 0) {
             result_op = Generate_IR(lhs);
@@ -670,12 +683,11 @@ Operand Generate_IR(ASTNode *node) {
         generate_call_statement(node);
     } else if (strcmp(node->node_type, "MemberAccess") == 0) {
         Operand struct_op = Generate_IR(node->children[0]);
-        char* member_name = node->children[1]->value;
-        int offset = get_member_offset(node->children[0]->type, member_name);
-        if (offset != -1) {
+        Operand offset_op = member_offset(node);
+        if (offset_op.type != OP_NONE) {
             result_op = create_operand_temp();
-            emit(IR_INDEX_LOAD, result_op, struct_op, create_operand_int(offset));
-        } else fprintf(stderr, "IR Generation Error: Member '%s' not found in struct.\n", member_name);
+            emit(IR_INDEX_LOAD, result_op, struct_op, offset_op);
+        }
     } else if (strcmp(node->node_type, "IfStatement") == 0) {
         Operand cond_op = Generate_IR(node->children[0]);
         Operand label_end = create_operand_label();

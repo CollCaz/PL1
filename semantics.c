@@ -374,6 +374,31 @@ int are_types_compatible(Type* type1, Type* type2) {
     }
 }
 
+static Type* check_subscripts(const char* name, Type* array_type, ASTNode* arg_list) {
+    for (int i = 0; i < arg_list->num_children; i++) {
+        ASTNode* index_node = arg_list->children[i];
+
+        if (array_type->kind != TYPE_ARRAY) {
+            fprintf(stderr, "Semantic Error: Too many indices for array '%s'.\n", name);
+            return NULL;
+        }
+
+        if (strcmp(index_node->node_type, "IntConstant") == 0) {
+            int index_val = atoi(index_node->value);
+            int array_size = array_type->data.array_info.size;
+
+            if (index_val < 1 || index_val > array_size) {
+                fprintf(stderr, "Semantic Error: Array index %d is out of bounds for array '%s' of size %d.\n",
+                        index_val, name, array_size);
+            }
+        }
+
+        array_type = array_type->data.array_info.element_type;
+    }
+
+    return array_type;
+}
+
 void check_semantics(ASTNode *node) {
     if (!node) return;
 
@@ -551,31 +576,7 @@ void check_semantics(ASTNode *node) {
             }
 
         } else if (sym->type->kind == TYPE_ARRAY) {
-            Type* array_type = sym->type;
-
-            for (int i = 0; i < arg_list->num_children; i++) {
-                ASTNode* index_node = arg_list->children[i];
-
-                if (array_type->kind != TYPE_ARRAY) {
-                    fprintf(stderr, "Semantic Error: Too many indices for array '%s'.\n",
-                            node->value);
-                    return;
-                }
-
-                if (strcmp(index_node->node_type, "IntConstant") == 0) {
-                    int index_val = atoi(index_node->value);
-                    int array_size = array_type->data.array_info.size;
-
-                    if (index_val < 1 || index_val > array_size) {
-                        fprintf(stderr, "Semantic Error: Array index %d is out of bounds for array '%s' of size %d.\n",
-                                index_val, node->value, array_size);
-                    }
-                }
-
-                array_type = array_type->data.array_info.element_type;
-            }
-
-            node->type = array_type;
+            node->type = check_subscripts(node->value, sym->type, arg_list);
 
         } else {
             fprintf(stderr, "Semantic Error: '%s' is not a function or array.\n",
@@ -603,8 +604,23 @@ void check_semantics(ASTNode *node) {
         StructMember* member = get_struct_member(struct_node->type, member_name);
 
         if (member) {
-            node->type = member->type;
-            member_node->type = member->type;
+            Type* member_type = member->type;
+
+            if (strcmp(member_node->node_type, "CallOrSubscript") == 0) {
+                check_semantics(member_node->children[0]);
+
+                if (member_type->kind != TYPE_ARRAY) {
+                    fprintf(stderr, "Semantic Error: Member '%s' is not an array.\n",
+                            member_name);
+                    return;
+                }
+
+                member_type = check_subscripts(member_name, member_type,
+                                               member_node->children[0]);
+            }
+
+            node->type = member_type;
+            member_node->type = member_type;
         } else {
             fprintf(stderr, "Semantic Error: No member named '%s' in structure '%s'.\n",
                     member_name, struct_node->type->data.record_info.name);
