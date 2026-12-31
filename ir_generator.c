@@ -586,6 +586,30 @@ void generate_select(ASTNode *node) {
     free(when_labels);
 }
 
+/* There is no power instruction, so multiply in a loop.
+   Only correct for whole-number exponents >= 0. */
+static Operand generate_power(Operand base, Operand exponent) {
+    Operand result_op = create_operand_temp();
+    Operand count_op = create_operand_temp();
+    Operand cond_op = create_operand_temp();
+    Operand product_op = create_operand_temp();
+    Operand next_op = create_operand_temp();
+    Operand label_start = create_operand_label();
+    Operand label_end = create_operand_label();
+    emit(IR_ASSIGN, result_op, create_operand_int(1), create_operand_none());
+    emit(IR_ASSIGN, count_op, exponent, create_operand_none());
+    emit(IR_LABEL, label_start, create_operand_none(), create_operand_none());
+    emit(IR_GT, cond_op, count_op, create_operand_int(0));
+    emit(IR_IF_FALSE_GOTO, label_end, cond_op, create_operand_none());
+    emit(IR_MUL, product_op, result_op, base);
+    emit(IR_ASSIGN, result_op, product_op, create_operand_none());
+    emit(IR_SUB, next_op, count_op, create_operand_int(1));
+    emit(IR_ASSIGN, count_op, next_op, create_operand_none());
+    emit(IR_GOTO, label_start, create_operand_none(), create_operand_none());
+    emit(IR_LABEL, label_end, create_operand_none(), create_operand_none());
+    return result_op;
+}
+
 Operand Generate_IR(ASTNode *node) {
     if (!node) return create_operand_none();
     Operand result_op = create_operand_none();
@@ -647,6 +671,7 @@ Operand Generate_IR(ASTNode *node) {
     } else if (strcmp(node->node_type, "BinaryOp") == 0) {
         arg1_op = Generate_IR(node->children[0]);
         arg2_op = Generate_IR(node->children[1]);
+        if (strcmp(node->value, "**") == 0) return generate_power(arg1_op, arg2_op);
         result_op = create_operand_temp();
         OpCode op_code;
         if (strcmp(node->value, "+") == 0) op_code = IR_ADD;
