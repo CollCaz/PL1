@@ -382,6 +382,13 @@ static Type* check_subscripts(const char* name, Type* array_type, ASTNode* arg_l
             return NULL;
         }
 
+        if (index_node->type &&
+            (index_node->type->kind != TYPE_BASE ||
+             strncmp(index_node->type->data.base_info.base_name, "FIXED", 5) != 0)) {
+            fprintf(stderr, "Semantic Error: Index %d of array '%s' is not an integer.\n",
+                    i + 1, name);
+        }
+
         if (strcmp(index_node->node_type, "IntConstant") == 0) {
             int index_val = atoi(index_node->value);
             int array_size = array_type->data.array_info.size;
